@@ -1,0 +1,5224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zen Sushi Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            font-family: 'Noto Sans JP', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            font-weight: 300;
+            padding-bottom: 80px;
+        }
+
+        .main-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20p
+            background-color: #000;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: 70px;
+        }
+
+        .header-left, .header-center, .header-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-left { justify-content: flex-start; }
+        .header-center { justify-content: center; }
+        .header-right { justify-content: flex-end; }
+
+        .logo {
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .header-icon-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .header-icon {
+            background: none;
+            border: none;
+            color: #e0e0e0;
+            font-size: 1.3em;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-icon-text {
+            font-size: 0.7em;
+            margin-top: 3px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-icon-wrapper:hover .header-icon {
+            background-color: #333;
+        }
+
+        .header-icon-wrapper:hover .header-icon-text {
+            color: #e0e0e0;
+        }
+
+        .language-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .language-flag {
+            width: 35px;
+            height: 22px;
+            border-radius: 3px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid #444;
+            transition: transform 0.2s ease;
+        }
+
+        .language-flag:hover {
+            transform: scale(1.05);
+        }
+
+        .flag-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .language-text {
+            font-size: 0.7em;
+            margin-top: 3px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .language-wrapper:hover .language-text {
+            color: #e0e0e0;
+        }
+
+        .waiter-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .waiter-popup.active {
+            display: flex;
+        }
+
+        .waiter-content {
+            background-color: #1a1a1a;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 10px;
+            overflow: hidden;
+            padding: 25px;
+        }
+
+        .waiter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
+        }
+
+        .waiter-header h3 {
+            color: #b8860b;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .close-waiter {
+            background: none;
+            border: none;
+            color: #e0e0e0;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .close-waiter:hover {
+            background-color: #333;
+        }
+
+        .assistance-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .assistance-option {
+            background-color: #222;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .assistance-option:hover {
+            background-color: #2a2a2a;
+            border-color: #b8860b;
+        }
+        
+        .assistance-option.selected { 
+            background-color: #2a2a2a; 
+            border: 2px solid #b8860b; 
+            box-shadow: 0 0 8px rgba(184, 134, 11, 0.6); 
+        }
+
+        .assistance-option i {
+            color: #b8860b;
+            font-size: 1.2em;
+            min-width: 20px;
+        }
+
+        .assistance-option span {
+            flex: 1;
+            font-weight: 400;
+        }
+
+        .table-input-container {
+            margin-bottom: 20px;
+        }
+
+        .table-input-container label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            font-weight: 400;
+        }
+
+        .table-input-container input {
+            width: 100%;
+            padding: 12px;
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1em;
+        }
+
+        .table-input-container input:focus {
+            outline: none;
+            border-color: #b8860b;
+        }
+
+        .send-assistance-btn {
+            background-color: #b8860b;
+            color: #000;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1.1em;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        .send-assistance-btn:hover {
+            background-color: #d4a017;
+        }
+
+        .notes-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .notes-popup.active {
+            display: flex;
+        }
+
+        .notes-content {
+            background-color: #1a1a1a;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notes-header {
+            background-color: #2e8b57;
+            color: #000;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notes-header h3 {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .close-notes {
+            background: none;
+            border: none;
+            color: #000;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .notes-body {
+            flex: 1;
+            padding: 25px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notes-info {
+            color: #aaa;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .notes-warning {
+            color: #ff6b6b;
+            font-size: 0.85em;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background-color: rgba(255, 107, 107, 0.1);
+            border-radius: 5px;
+            border-left: 3px solid #ff6b6b;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            background-color: #222;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1em;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        .notes-textarea:focus {
+            outline: none;
+            border-color: #2e8b57;
+        }
+
+        .notes-footer {
+            padding: 20px;
+            border-top: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .save-notes-btn {
+            background-color: #2e8b57;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+            transition: background-color 0.3s ease;
+        }
+
+        .save-notes-btn:hover {
+            background-color: #3cb371;
+        }
+
+        .clear-notes-btn {
+            background-color: #444;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+            transition: background-color 0.3s ease;
+        }
+
+        .clear-notes-btn:hover {
+            background-color: #555;
+        }
+
+        .notes-confirmation-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .notes-confirmation-popup.active {
+            display: flex;
+        }
+
+        .notes-confirmed-content {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .notes-check-icon {
+            font-size: 3em;
+            color: #2e8b57;
+            margin-bottom: 15px;
+        }
+
+        .notes-confirmed-content h3 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .confirm-save-notes {
+            background-color: #2e8b57;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .notes-unsaved-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .notes-unsaved-warning.active {
+            display: flex;
+        }
+
+        .notes-warning-content {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .notes-warning-icon {
+            font-size: 3em;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .notes-warning-content h3 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .notes-warning-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-and-exit-notes {
+            background-color: #2e8b57;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .exit-without-saving {
+            background-color: #666;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .cart-header {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #b8860b;
+            color: #000;
+            padding: 15px 20px;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+            font-weight: 500;
+        }
+
+        .cart-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .cart-icon {
+            font-size: 1.3em;
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #000;
+            color: #fff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .cart-text {
+            font-size: 1.1em;
+        }
+
+        .view-cart-btn {
+            background-color: #000;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .view-cart-btn:hover {
+            background-color: #333;
+        }
+
+        .cart-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cart-popup.active {
+            display: flex;
+        }
+
+        .cart-content {
+            background-color: #1a1a1a;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header-popup {
+            background-color: #b8860b;
+            color: #000;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: #000;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            max-height: 300px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #333;
+        }
+
+        .cart-item-name {
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-item-qty {
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .qty-btn {
+            background-color: #333;
+            color: #fff;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            background-color: #444;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .table-form {
+            padding: 20px;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+            background-color: #222;
+        }
+
+        .table-form h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #b8860b;
+        }
+
+        .table-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .table-input input {
+            flex: 1;
+            padding: 12px;
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1em;
+        }
+
+        .table-input input:focus {
+            outline: none;
+            border-color: #b8860b;
+        }
+
+        .cart-footer {
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .send-order-btn {
+            background-color: #b8860b;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1.1em;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        .send-order-btn:hover {
+            background-color: #d4a017;
+        }
+
+        .send-order-btn:disabled {
+            background-color: #666;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .send-order-btn.sending {
+            background-color: #2e8b57;
+            color: #fff;
+        }
+
+        .order-confirmed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .order-confirmed.active {
+            display: flex;
+        }
+
+        .confirmed-content {
+            background-color: #1a1a1a;
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .check-icon {
+            font-size: 4em;
+            color: #2e8b57;
+            margin-bottom: 20px;
+        }
+
+        .confirmed-content h2 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .order-id {
+            background-color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-family: monospace;
+            color: #b8860b;
+        }
+
+        .close-confirmed {
+            background-color: #b8860b;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .limit-warning-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .limit-warning-popup.active {
+            display: flex;
+        }
+
+        .limit-warning-content {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .limit-warning-icon {
+            font-size: 3em;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .limit-warning-content h3 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .limit-warning-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .add-with-limit {
+            background-color: #2e8b57;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .cancel-add-limit {
+            background-color: #666;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .filter-sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100vh;
+            background-color: #1a1a1a;
+            z-index: 1000;
+            padding: 20px;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-sidebar.active {
+            left: 0;
+        }
+
+        .filter-sidebar h3 {
+            margin-top: 0;
+            color: #b8860b;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .close-filter {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #e0e0e0;
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+
+        .filter-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .filter-group {
+            margin-bottom: 20px;
+        }
+
+        .filter-group h4 {
+            color: #d4d4d4;
+            margin-bottom: 12px;
+            font-weight: 400;
+            font-size: 1.1em;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .filter-option:hover {
+            background-color: #222;
+        }
+
+        .filter-option input {
+            margin-right: 10px;
+        }
+
+        .filter-label {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .allergen-icon {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 8px;
+            border-radius: 50%;
+        }
+
+        .apply-filters-container {
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            background-color: #1a1a1a;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+        }
+
+        .apply-filters {
+            width: 100%;
+            padding: 12px;
+            background-color: #b8860b;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-family: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .apply-filters:hover {
+            background-color: #d4a017;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            font-weight: 400;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            color: #d4d4d4;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+            background-color: #1a1a1a;
+        }
+
+        li.hidden {
+            display: none;
+        }
+
+        li:hover {
+            border-color: #555;
+            background-color: #222;
+        }
+
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-right: 20px;
+            flex-shrink: 0;
+            border: 1px solid #333;
+            background-color: #2a2a2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 0.8em;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            font-weight: 500;
+            font-size: 1.2em;
+        }
+
+        .item-code {
+            font-size: 0.9em;
+            color: #b8860b;
+            background-color: #333;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .item-desc {
+            color: #b0b0b0;
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+
+        .item-allergens {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .allergen-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            background-color: #222;
+            border-radius: 10px;
+            font-size: 0.75em;
+            color: #aaa;
+        }
+
+        .allergen-tag.gluten { border-left: 3px solid #d4a017; }
+        .allergen-tag.seafood { border-left: 3px solid #1e90ff; }
+        .allergen-tag.soy { border-left: 3px solid #8b4513; }
+        .allergen-tag.vegetarian { border-left: 3px solid #2e8b57; }
+        .allergen-tag.fish { border-left: 3px solid #1e90ff; }
+        .allergen-tag.crustaceans { border-left: 3px solid #ff6b6b; }
+        .allergen-tag.molluscs { border-left: 3px solid #ffa500; }
+        .allergen-tag.eggs { border-left: 3px solid #ffd700; }
+        .allergen-tag.milk { border-left: 3px solid #87ceeb; }
+        .allergen-tag.sesame { border-left: 3px solid #f4a460; }
+        .allergen-tag.nuts { border-left: 3px solid #8b4513; }
+        .allergen-tag.spicy { border-left: 3px solid #ff4500; }
+        .allergen-tag.citrus { border-left: 3px solid #ffd700; }
+        .allergen-tag.celery { border-left: 3px solid #90ee90; }
+
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .qty-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #222;
+            border-radius: 20px;
+            padding: 5px 15px;
+        }
+
+        .qty-btn-item {
+            background: none;
+            border: none;
+            color: #b8860b;
+            font-size: 1.2em;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s ease;
+        }
+
+        .qty-btn-item:hover {
+            background-color: #333;
+        }
+
+        .qty-value {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .limit-badge {
+            display: inline-block;
+            background-color: #ff6b6b;
+            color: white;
+            font-size: 0.7em;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .main-header {
+                padding: 12px 15px;
+                height: 60px;
+            }
+            
+            .logo {
+                height: 35px;
+            }
+            
+            .header-icon-wrapper {
+                margin-right: 10px;
+            }
+            
+            .header-icon {
+                font-size: 1.1em;
+                padding: 6px;
+            }
+            
+            .header-icon-text {
+                font-size: 0.65em;
+            }
+            
+            .language-flag {
+                width: 30px;
+                height: 19px;
+            }
+            
+            .language-text {
+                font-size: 0.65em;
+            }
+            
+            .cart-header {
+                padding: 12px 15px;
+            }
+            
+            .cart-text {
+                font-size: 1em;
+            }
+            
+            .view-cart-btn {
+                padding: 8px 15px;
+                font-size: 0.9em;
+            }
+            
+            li {
+                flex-direction: column;
+            }
+            
+            .item-image {
+                width: 100%;
+                height: 150px;
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            .item-controls {
+                justify-content: space-between;
+            }
+            
+            .filter-sidebar {
+                width: 85%;
+                left: -85%;
+            }
+            
+            .waiter-content,
+            .notes-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .item-controls {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .qty-selector {
+                align-self: flex-start;
+            }
+            
+            .table-input {
+                flex-direction: column;
+            }
+            
+            .notes-footer {
+                flex-direction: column;
+            }
+            
+            .header-icon-wrapper {
+                margin-right: 5px;
+            }
+            
+            .header-icon-text {
+                font-size: 0.6em;
+            }
+            
+            .language-text {
+                font-size: 0.6em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="header-left">
+            <div class="header-icon-wrapper" id="waiter-toggle-wrapper">
+                <button class="header-icon waiter" id="waiter-toggle" title="Cameriere">
+                    <i class="fas fa-concierge-bell"></i>
+                </button>
+                <span class="header-icon-text trans" data-en="Waiter" data-it="Cameriere" data-zh="服务员">Cameriere</span>
+            </div>
+            
+            <div class="header-icon-wrapper" id="filter-toggle-wrapper">
+                <button class="header-icon" id="filter-toggle" title="Filtro">
+                    <i class="fas fa-sliders-h"></i>
+                </button>
+                <span class="header-icon-text trans" data-en="Filter" data-it="Filtro" data-zh="筛选">Filtro</span>
+            </div>
+        </div>
+        
+        <div class="header-center">
+            <img src="https://i.postimg.cc/s2b39Txt/ORDINA-ALL-YOU-CAN-EAT-(1).png" alt="Zen Sushi Logo" class="logo">
+        </div>
+        
+        <div class="header-right">
+            <div class="header-icon-wrapper" id="notes-toggle-wrapper">
+                <button class="header-icon notes" id="notes-toggle" title="Note">
+                    <i class="fas fa-sticky-note"></i>
+                </button>
+                <span class="header-icon-text trans" data-en="Notes" data-it="Note" data-zh="笔记">Note</span>
+            </div>
+            
+            <div class="language-wrapper" id="language-wrapper">
+                <div class="language-flag" id="language-flag">
+                    <img src="https://flagcdn.com/w40/it.png" alt="Italiano" class="flag-icon" id="flag-icon">
+                </div>
+                <span class="language-text trans" data-en="Language" data-it="Lingua" data-zh="语言">Lingua</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="waiter-popup" id="waiter-popup">
+        <div class="waiter-content">
+            <div class="waiter-header">
+                <h3 class="trans" data-en="Waiter Assistance" data-it="Assistenza Cameriere" data-zh="服务员协助">Assistenza Cameriere</h3>
+                <button class="close-waiter" id="close-waiter">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="table-input-container">
+                <label for="assistance-table-number" class="trans" data-en="Table Number" data-it="Numero Tavolo" data-zh="桌号">Numero Tavolo</label>
+                <input type="number" id="assistance-table-number" min="1" max="100" placeholder="Enter table number" class="trans" data-en-placeholder="Enter table number" data-it-placeholder="Inserisci numero tavolo" data-zh-placeholder="输入桌号">
+            </div>
+            
+            <div class="assistance-options">
+                <div class="assistance-option" data-type="explanation">
+                    <i class="fas fa-question-circle"></i>
+                    <span class="trans" data-en="Ask for dish explanations" data-it="Chiedere spiegazioni sui piatti" data-zh="询问菜品说明">Chiedere spiegazioni sui piatti</span>
+                </div>
+                
+                <div class="assistance-option" data-type="error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span class="trans" data-en="Report an error" data-it="Segnalare un errore" data-zh="报告错误">Segnalare un errore</span>
+                </div>
+                
+                <div class="assistance-option" data-type="call">
+                    <i class="fas fa-bell"></i>
+                    <span class="trans" data-en="Call the waiter" data-it="Chiamare il cameriere" data-zh="呼叫服务员">Chiamare il cameriere</span>
+                </div>
+                
+                <div class="assistance-option" data-type="bill">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span class="trans" data-en="Ask for the bill" data-it="Chiedere il conto" data-zh="请求账单">Chiedere il conto</span>
+                </div>
+                
+                <div class="assistance-option" data-type="other">
+                    <i class="fas fa-ellipsis-h"></i>
+                    <span class="trans" data-en="Other" data-it="Altro" data-zh="其他">Altro</span>
+                </div>
+            </div>
+            
+            <button class="send-assistance-btn trans" data-en="Send Request" data-it="Invia Richiesta" data-zh="发送请求" id="send-assistance-btn">
+                Invia Richiesta
+            </button>
+        </div>
+    </div>
+
+    <div class="notes-popup" id="notes-popup">
+        <div class="notes-content">
+            <div class="notes-header">
+                <h3 class="trans" data-en="Personal Notes" data-it="Note Personali" data-zh="个人备注">Note Personali</h3>
+                <button class="close-notes" id="close-notes">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="notes-body">
+                <p class="notes-info trans" data-en="These notes will be sent with your order." data-it="Queste note verranno inviate con il tuo ordine." data-zh="这些备注将与您的订单一起发送。">Queste note verranno inviate con il tuo ordine.</p>
+                <textarea class="notes-textarea" id="notes-textarea" placeholder="Scrivi qui le tue note (allergie, preferenze, ecc.)..." data-en-placeholder="Write your notes here (allergies, preferences, etc.)..." data-it-placeholder="Scrivi qui le tue note (allergie, preferenze, ecc.)..." data-zh-placeholder="在此处写下您的备注（过敏、偏好等）..."></textarea>
+                <p class="notes-warning trans" data-en="Important: These notes will be sent to the kitchen along with your order. Use them to specify allergies, preferences, or special requests." data-it="Importante: Queste note verranno inviate in cucina insieme al tuo ordine. Usale per specificare allergie, preferenze o richieste speciali." data-zh="重要提示：这些备注将随您的订单一起发送到厨房。请使用它们来指定过敏、偏好或特殊要求。">Importante: Queste note verranno inviate in cucina insieme al tuo ordine. Usale per specificare allergie, preferenze o richieste speciali.</p>
+            </div>
+            
+            <div class="notes-footer">
+                <button class="save-notes-btn trans" data-en="Save Notes" data-it="Salva Note" data-zh="保存备注" id="save-notes-btn">
+                    Salva Note
+                </button>
+                <button class="clear-notes-btn trans" data-en="Clear Notes" data-it="Cancella Note" data-zh="清除备注" id="clear-notes-btn">
+                    Cancella Note
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notes-confirmation-popup" id="notes-confirmation-popup">
+        <div class="notes-confirmed-content">
+            <div class="notes-check-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="trans" data-en="Notes Saved!" data-it="Note Salvate!" data-zh="备注已保存！">Note Salvate!</h3>
+            <p class="trans" data-en="Your notes have been saved successfully and will be sent with your order." data-it="Le tue note sono state salvate con successo e verranno inviate con il tuo ordine." data-zh="您的备注已成功保存，将与您的订单一起发送。">Le tue note sono state salvate con successo e verranno inviate con il tuo ordine.</p>
+            <button class="confirm-save-notes trans" data-en="OK" data-it="OK" data-zh="确定" id="close-notes-confirmed">OK</button>
+        </div>
+    </div>
+
+    <div class="notes-unsaved-warning" id="notes-unsaved-warning">
+        <div class="notes-warning-content">
+            <div class="notes-warning-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="trans" data-en="Unsaved Changes" data-it="Modifiche non salvate" data-zh="未保存的更改">Modifiche non salvate</h3>
+            <p class="trans" data-en="You have unsaved changes. Do you want to save them before exiting?" data-it="Hai modifiche non salvate. Vuoi salvarle prima di uscire?" data-zh="您有未保存的更改。是否要在退出前保存？">Hai modifiche non salvate. Vuoi salvarle prima di uscire?</p>
+            <div class="notes-warning-buttons">
+                <button class="save-and-exit-notes trans" data-en="Save and Exit" data-it="Salva ed Esci" data-zh="保存并退出" id="save-and-exit-notes">Salva ed Esci</button>
+                <button class="exit-without-saving trans" data-en="Exit Without Saving" data-it="Esci senza Salvare" data-zh="不保存退出" id="exit-without-saving-notes">Esci senza Salvare</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-header">
+        <div class="cart-info">
+            <div class="cart-icon">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count" id="cart-count">0</span>
+            </div>
+            <div class="cart-text trans" data-en="Items in cart:" data-it="Articoli nel carrello:" data-zh="购物车中的商品：">Articoli nel carrello: <span id="cart-total-items">0</span></div>
+        </div>
+        <button class="view-cart-btn trans" data-en="View Cart" data-it="Vedi Carrello" data-zh="查看购物车" id="view-cart-btn">Vedi Carrello</button>
+    </div>
+
+    <div class="cart-popup" id="cart-popup">
+        <div class="cart-content">
+            <div class="cart-header-popup">
+                <h3 class="trans" data-en="Your Order" data-it="Il Tuo Ordine" data-zh="您的订单">Il Tuo Ordine</h3>
+                <button class="close-cart" id="close-cart">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="cart-items" id="cart-items">
+                <div class="cart-empty trans" data-en="Your cart is empty" data-it="Il tuo carrello è vuoto" data-zh="您的购物车是空的">Il tuo carrello è vuoto</div>
+            </div>
+            
+            <div class="table-form">
+                <h4 class="trans" data-en="Table Number" data-it="Numero Tavolo" data-zh="桌号">Numero Tavolo</h4>
+                <div class="table-input">
+                    <input type="number" id="table-number" min="1" max="100" placeholder="Enter table number" class="trans" data-en-placeholder="Enter table number" data-it-placeholder="Inserisci numero tavolo" data-zh-placeholder="输入桌号">
+                </div>
+            </div>
+
+            <div class="cart-footer">
+                <button class="send-order-btn trans" data-en="Send Order to Kitchen" data-it="Invia Ordine alla Cucina" data-zh="发送订单到厨房" id="send-order-btn" disabled>Invia Ordine alla Cucina</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="order-confirmed" id="order-confirmed">
+        <div class="confirmed-content">
+            <div class="check-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2 class="trans" data-en="Order Confirmed!" data-it="Ordine Confermato!" data-zh="订单确认！">Ordine Confermato!</h2>
+            <p class="trans" data-en="Your order has been sent to the kitchen. Thank you!" data-it="Il tuo ordine è stato inviato alla cucina. Grazie!" data-zh="您的订单已发送到厨房。谢谢！">Il tuo ordine è stato inviato alla cucina. Grazie!</p>
+            <div class="order-id" id="order-id"></div>
+            <button class="close-confirmed trans" data-en="Close" data-it="Chiudi" data-zh="关闭" id="close-confirmed">Chiudi</button>
+        </div>
+    </div>
+
+    <div class="limit-warning-popup" id="limit-warning-popup">
+        <div class="limit-warning-content">
+            <div class="limit-warning-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 id="limit-warning-title" class="trans" data-en="Limited Dish" data-it="Piatto Limitato" data-zh="限量菜品">Piatto Limitato</h3>
+            <p id="limit-warning-message"></p>
+            <div class="limit-warning-buttons">
+                <button class="add-with-limit trans" data-en="Understood, Add" data-it="Capito, Aggiungi" data-zh="明白，添加" id="confirm-add-limit">Capito, Aggiungi</button>
+                <button class="cancel-add-limit trans" data-en="Remove" data-it="Togli" data-zh="移除" id="cancel-add-limit">Togli</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-sidebar" id="filter-sidebar">
+        <button class="close-filter" id="close-filter">
+            <i class="fas fa-times"></i>
+        </button>
+        <h3 class="trans" data-en="Filter Options" data-it="Opzioni Filtro" data-zh="筛选选项">Opzioni Filtro</h3>
+        
+        <div class="filter-content">
+            <!-- Preferenze Alimentari (prima come richiesto) -->
+            <div class="filter-group">
+                <h4 class="trans" data-en="Dietary Preferences" data-it="Preferenze Alimentari" data-zh="饮食偏好">Preferenze Alimentari</h4>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-vegetarian" data-allergen="vegetarian">
+                    <label for="filter-vegetarian" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #2e8b57;"></span>
+                        <span class="trans" data-en="Vegetarian Only" data-it="Solo Vegetariano" data-zh="仅素食">Solo Vegetariano</span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Allergeni -->
+            <div class="filter-group">
+                <h4 class="trans" data-en="Allergens" data-it="Allergeni" data-zh="过敏原">Allergeni</h4>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-gluten" data-allergen="gluten">
+                    <label for="filter-gluten" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #d4a017;"></span>
+                        <span class="trans" data-en="Hide Gluten" data-it="Nascondi Glutine" data-zh="隐藏麸质">Nascondi Glutine</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-fish" data-allergen="fish">
+                    <label for="filter-fish" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #1e90ff;"></span>
+                        <span class="trans" data-en="Hide Fish" data-it="Nascondi Pesce" data-zh="隐藏鱼类">Nascondi Pesce</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-crustaceans" data-allergen="crustaceans">
+                    <label for="filter-crustaceans" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #ff6b6b;"></span>
+                        <span class="trans" data-en="Hide Crustaceans" data-it="Nascondi Crostacei" data-zh="隐藏甲壳类">Nascondi Crostacei</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-molluscs" data-allergen="molluscs">
+                    <label for="filter-molluscs" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #ffa500;"></span>
+                        <span class="trans" data-en="Hide Molluscs" data-it="Nascondi Molluschi" data-zh="隐藏软体类">Nascondi Molluschi</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-eggs" data-allergen="eggs">
+                    <label for="filter-eggs" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #ffd700;"></span>
+                        <span class="trans" data-en="Hide Eggs" data-it="Nascondi Uova" data-zh="隐藏鸡蛋">Nascondi Uova</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-milk" data-allergen="milk">
+                    <label for="filter-milk" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #87ceeb;"></span>
+                        <span class="trans" data-en="Hide Milk/Lactose" data-it="Nascondi Latte/Lattosio" data-zh="隐藏牛奶/乳糖">Nascondi Latte/Lattosio</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-soy" data-allergen="soy">
+                    <label for="filter-soy" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #8b4513;"></span>
+                        <span class="trans" data-en="Hide Soy" data-it="Nascondi Soia" data-zh="隐藏大豆">Nascondi Soia</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-sesame" data-allergen="sesame">
+                    <label for="filter-sesame" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #f4a460;"></span>
+                        <span class="trans" data-en="Hide Sesame" data-it="Nascondi Semi di Sesamo" data-zh="隐藏芝麻">Nascondi Semi di Sesamo</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-nuts" data-allergen="nuts">
+                    <label for="filter-nuts" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #8b4513;"></span>
+                        <span class="trans" data-en="Hide Nuts" data-it="Nascondi Frutta a Guscio" data-zh="隐藏坚果">Nascondi Frutta a Guscio</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-spicy" data-allergen="spicy">
+                    <label for="filter-spicy" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #ff4500;"></span>
+                        <span class="trans" data-en="Hide Spicy" data-it="Nascondi Piccante" data-zh="隐藏辛辣">Nascondi Piccante</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-citrus" data-allergen="citrus">
+                    <label for="filter-citrus" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #ffd700;"></span>
+                        <span class="trans" data-en="Hide Citrus" data-it="Nascondi Agrumi" data-zh="隐藏柑橘类">Nascondi Agrumi</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-celery" data-allergen="celery">
+                    <label for="filter-celery" class="filter-label">
+                        <span class="allergen-icon" style="background-color: #90ee90;"></span>
+                        <span class="trans" data-en="Hide Celery" data-it="Nascondi Sedano" data-zh="隐藏芹菜">Nascondi Sedano</span>
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Categorie -->
+            <div class="filter-group">
+                <h4 class="trans" data-en="Categories" data-it="Categorie" data-zh="类别">Categorie</h4>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-flowers" data-category="flowers">
+                    <label for="filter-flowers" class="filter-label">
+                        <span class="trans" data-en="Flowers & Specialties" data-it="Fiori e Specialità" data-zh="花式特色菜">Fiori e Specialità</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-appetizers" data-category="appetizers">
+                    <label for="filter-appetizers" class="filter-label">
+                        <span class="trans" data-en="Appetizers" data-it="Antipasti" data-zh="开胃菜">Antipasti</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-sushi" data-category="sushi">
+                    <label for="filter-sushi" class="filter-label">
+                        <span class="trans" data-en="Sushi & Rolls" data-it="Sushi e Rotoli" data-zh="寿司和卷">Sushi e Rotoli</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-tataki" data-category="tataki">
+                    <label for="filter-tataki" class="filter-label">
+                        <span class="trans" data-en="Tataki" data-it="Tataki" data-zh="炙烤">Tataki</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-tartare" data-category="tartare">
+                    <label for="filter-tartare" class="filter-label">
+                        <span class="trans" data-en="Tartare" data-it="Tartare" data-zh="鞑靼">Tartare</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-sashimi" data-category="sashimi">
+                    <label for="filter-sashimi" class="filter-label">
+                        <span class="trans" data-en="Sashimi" data-it="Sashimi" data-zh="刺身">Sashimi</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-nigiri" data-category="nigiri">
+                    <label for="filter-nigiri" class="filter-label">
+                        <span class="trans" data-en="Nigiri" data-it="Nigiri" data-zh="握寿司">Nigiri</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-temaki" data-category="temaki">
+                    <label for="filter-temaki" class="filter-label">
+                        <span class="trans" data-en="Temaki" data-it="Temaki" data-zh="手卷">Temaki</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-rice" data-category="rice">
+                    <label for="filter-rice" class="filter-label">
+                        <span class="trans" data-en="Rice & Pasta" data-it="Riso e Pasta" data-zh="米饭和面食">Riso e Pasta</span>
+                    </label>
+                </div>
+                <div class="filter-option">
+                    <input type="checkbox" id="filter-main" data-category="main">
+                    <label for="filter-main" class="filter-label">
+                        <span class="trans" data-en="Main Courses" data-it="Secondi Piatti" data-zh="主菜">Secondi Piatti</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="apply-filters-container">
+            <button class="apply-filters trans" data-en="Apply Filters" data-it="Applica Filtri" data-zh="应用筛选" id="apply-filters"> Applica Filtri </button>
+        </div>
+    </div>
+    
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <main>
+        <!-- FIORI E SPECIALITÀ -->
+        <section id="flowers">
+            <h2 class="trans" data-en="Flowers & Specialties" data-it="Fiori e Specialità" data-zh="花式特色菜">Fiori e Specialità</h2>
+            <ul id="flowers-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- TATAKI -->
+        <section id="tataki">
+            <h2 class="trans" data-en="Tataki" data-it="Tataki" data-zh="炙烤">Tataki</h2>
+            <ul id="tataki-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- CARPACCIO & TARTARE -->
+        <section id="carpaccio-tartare">
+            <h2 class="trans" data-en="Carpaccio & Tartare" data-it="Carpaccio & Tartare" data-zh="生牛肉片和鞑靼">Carpaccio & Tartare</h2>
+            <ul id="carpaccio-tartare-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- ANTIPASTI -->
+        <section id="antipasti">
+            <h2 class="trans" data-en="Appetizers" data-it="Antipasti" data-zh="开胃菜">Antipasti</h2>
+            <ul id="antipasti-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- INSALATE -->
+        <section id="insalate">
+            <h2 class="trans" data-en="Salads" data-it="Insalate" data-zh="沙拉">Insalate</h2>
+            <ul id="insalate-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- ZUPPE -->
+        <section id="zuppe">
+            <h2 class="trans" data-en="Soups" data-it="Zuppe" data-zh="汤">Zuppe</h2>
+            <ul id="zuppe-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- ANTIPASTI CALDI -->
+        <section id="antipasti-caldi">
+            <h2 class="trans" data-en="Hot Appetizers" data-it="Antipasti Caldi" data-zh="热开胃菜">Antipasti Caldi</h2>
+            <ul id="antipasti-caldi-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- RISO & PASTA -->
+        <section id="riso-pasta">
+            <h2 class="trans" data-en="Rice & Pasta" data-it="Riso e Pasta" data-zh="米饭和面食">Riso e Pasta</h2>
+            <ul id="riso-pasta-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- TARTARE -->
+        <section id="tartare">
+            <h2 class="trans" data-en="Tartare" data-it="Tartare" data-zh="鞑靼">Tartare</h2>
+            <ul id="tartare-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- ANTIPASTI CROCCANTI -->
+        <section id="antipasti-croccanti">
+            <h2 class="trans" data-en="Crunchy Appetizers" data-it="Antipasti Croccanti" data-zh="脆皮开胃菜">Antipasti Croccanti</h2>
+            <ul id="antipasti-croccanti-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- PANINI FRITTI -->
+        <section id="panini-fritti">
+            <h2 class="trans" data-en="Fried Sandwiches" data-it="Panini Fritti" data-zh="炸三明治">Panini Fritti</h2>
+            <ul id="panini-fritti-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- TACOS -->
+        <section id="tacos">
+            <h2 class="trans" data-en="Tacos" data-it="Tacos" data-zh="塔可">Tacos</h2>
+            <ul id="tacos-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- SASHIMI -->
+        <section id="sashimi">
+            <h2 class="trans" data-en="Sashimi" data-it="Sashimi" data-zh="刺身">Sashimi</h2>
+            <ul id="sashimi-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- CARPACCIO -->
+        <section id="carpaccio">
+            <h2 class="trans" data-en="Carpaccio" data-it="Carpaccio" data-zh="生牛肉片">Carpaccio</h2>
+            <ul id="carpaccio-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- DON (CIALDE DI RISO) -->
+        <section id="don">
+            <h2 class="trans" data-en="Rice Bowls" data-it="Don (Cialde di Riso)" data-zh="丼饭">Don (Cialde di Riso)</h2>
+            <ul id="don-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- POKE' -->
+        <section id="poke">
+            <h2 class="trans" data-en="Poke'" data-it="Poke'" data-zh="波奇饭">Poke'</h2>
+            <ul id="poke-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- URAMAKI -->
+        <section id="uramaki">
+            <h2 class="trans" data-en="Uramaki" data-it="Uramaki" data-zh="里卷">Uramaki</h2>
+            <ul id="uramaki-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- GUNKAN -->
+        <section id="gunkan">
+            <h2 class="trans" data-en="Gunkan" data-it="Gunkan" data-zh="军舰卷">Gunkan</h2>
+            <ul id="gunkan-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- NIGIRI -->
+        <section id="nigiri">
+            <h2 class="trans" data-en="Nigiri" data-it="Nigiri" data-zh="握寿司">Nigiri</h2>
+            <ul id="nigiri-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- FUTOMAKI & TAYOMA -->
+        <section id="futomaki">
+            <h2 class="trans" data-en="Futomaki & Tayoma" data-it="Futomaki & Tayoma" data-zh="太卷和豆皮">Futomaki & Tayoma</h2>
+            <ul id="futomaki-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- TEMAKI -->
+        <section id="temaki">
+            <h2 class="trans" data-en="Temaki" data-it="Temaki" data-zh="手卷">Temaki</h2>
+            <ul id="temaki-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- MISTI DELLO CHEF -->
+        <section id="misti-chef">
+            <h2 class="trans" data-en="Chef's Selections" data-it="Misti dello Chef" data-zh="主厨精选">Misti dello Chef</h2>
+            <ul id="misti-chef-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- ONIGIRI -->
+        <section id="onigiri">
+            <h2 class="trans" data-en="Onigiri" data-it="Onigiri" data-zh="饭团">Onigiri</h2>
+            <ul id="onigiri-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- OSHI SUSHI -->
+        <section id="oshi-sushi">
+            <h2 class="trans" data-en="Oshi Sushi" data-it="Oshi Sushi" data-zh="押寿司">Oshi Sushi</h2>
+            <ul id="oshi-sushi-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- SECONDI PIATTI -->
+        <section id="secondi">
+            <h2 class="trans" data-en="Main Courses" data-it="Secondi Piatti" data-zh="主菜">Secondi Piatti</h2>
+            <ul id="secondi-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- SPIEDINI & GRIGLIA -->
+        <section id="spiedini">
+            <h2 class="trans" data-en="Skewers & Grill" data-it="Spiedini & Griglia" data-zh="串烧和烧烤">Spiedini & Griglia</h2>
+            <ul id="spiedini-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+
+        <!-- THAI -->
+        <section id="thai">
+            <h2 class="trans" data-en="Thai" data-it="Thai" data-zh="泰式">Thai</h2>
+            <ul id="thai-list">
+                <!-- I prodotti verranno aggiunti dinamicamente via JavaScript -->
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6B3zOrWK9O3gJvDcRaoPRSVX-YiuLnh9EiGf-CMyuD7YP9TGE05yiMl9uXL3VXbS8/exec"; 
+        
+        let cart = {}; 
+        let currentLanguage = 'it';
+        let savedNotes = "";
+        let notesChanged = false;
+        let notesTextBeforeEdit = "";
+        let limitTracking = {}; // Traccia limiti per prodotto
+        let currentLimitItem = null; // Item con limitazione attualmente selezionato
+        
+        // Filtri attivi
+        let activeFilters = {
+            allergens: [],
+            categories: [],
+            vegetarianOnly: false
+        };
+
+        const cartCount = document.getElementById('cart-count');
+        const cartTotalItems = document.getElementById('cart-total-items');
+        const cartPopup = document.getElementById('cart-popup');
+        const viewCartBtn = document.getElementById('view-cart-btn');
+        const closeCartBtn = document.getElementById('close-cart');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const sendOrderBtn = document.getElementById('send-order-btn');
+        const tableNumberInput = document.getElementById('table-number');
+        const orderConfirmedPopup = document.getElementById('order-confirmed');
+        const closeConfirmedBtn = document.getElementById('close-confirmed');
+        const orderIdDisplay = document.getElementById('order-id');
+        const flagIcon = document.getElementById('flag-icon');
+        const transElements = document.querySelectorAll('.trans');
+        
+        const waiterPopup = document.getElementById('waiter-popup');
+        const waiterToggle = document.getElementById('waiter-toggle');
+        const closeWaiterBtn = document.getElementById('close-waiter');
+        const assistanceOptions = document.querySelectorAll('.assistance-option');
+        const sendAssistanceBtn = document.getElementById('send-assistance-btn');
+        const tableNumberInputAssistance = document.getElementById('assistance-table-number');
+        
+        const notesPopup = document.getElementById('notes-popup');
+        const notesToggle = document.getElementById('notes-toggle');
+        const closeNotesBtn = document.getElementById('close-notes');
+        const notesTextarea = document.getElementById('notes-textarea');
+        const saveNotesBtn = document.getElementById('save-notes-btn');
+        const clearNotesBtn = document.getElementById('clear-notes-btn');
+        const notesConfirmationPopup = document.getElementById('notes-confirmation-popup');
+        const closeNotesConfirmedBtn = document.getElementById('close-notes-confirmed');
+        const notesUnsavedWarning = document.getElementById('notes-unsaved-warning');
+        const saveAndExitNotesBtn = document.getElementById('save-and-exit-notes');
+        const exitWithoutSavingNotesBtn = document.getElementById('exit-without-saving-notes');
+
+        const filterToggle = document.getElementById('filter-toggle');
+        const filterSidebar = document.getElementById('filter-sidebar');
+        const closeFilterBtn = document.getElementById('close-filter');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const applyFiltersBtn = document.getElementById('apply-filters');
+        const filterCheckboxes = document.querySelectorAll('.filter-option input[type="checkbox"]');
+
+        const limitWarningPopup = document.getElementById('limit-warning-popup');
+        const limitWarningTitle = document.getElementById('limit-warning-title');
+        const limitWarningMessage = document.getElementById('limit-warning-message');
+        const confirmAddLimitBtn = document.getElementById('confirm-add-limit');
+        const cancelAddLimitBtn = document.getElementById('cancel-add-limit');
+
+        // Mappa allergeni da testo a codice
+        const allergenMap = {
+            'gluten': 'gluten',
+            'glutine': 'gluten',
+            'cereali': 'gluten',
+            'pesce': 'fish',
+            'fish': 'fish',
+            'crostacei': 'crustaceans',
+            'crustaceans': 'crustaceans',
+            'molluschi': 'molluscs',
+            'molluscs': 'molluscs',
+            'uova': 'eggs',
+            'eggs': 'eggs',
+            'latte': 'milk',
+            'lattosio': 'milk',
+            'milk': 'milk',
+            'lactose': 'milk',
+            'soia': 'soy',
+            'soy': 'soy',
+            'sesamo': 'sesame',
+            'semi di sesamo': 'sesame',
+            'sesame': 'sesame',
+            'frutta a guscio': 'nuts',
+            'nuts': 'nuts',
+            'mandorle': 'nuts',
+            'pistacchio': 'nuts',
+            'nocciola': 'nuts',
+            'piccante': 'spicy',
+            'spicy': 'spicy',
+            'agrumi': 'citrus',
+            'citrus': 'citrus',
+            'limone': 'citrus',
+            'arancia': 'citrus',
+            'sedano': 'celery',
+            'celery': 'celery',
+            'vegetariano': 'vegetarian',
+            'vegetarian': 'vegetarian',
+            'vegetariana': 'vegetarian'
+        };
+
+        // Funzione per convertire il menu dal formato testo a JSON
+        function parseMenuText(menuText) {
+            const lines = menuText.split('\n');
+            const products = [];
+            let currentProduct = null;
+            let currentCategory = '';
+            let inDescription = false;
+            
+            // Mappa delle categorie aggiornata
+            const categoryMap = {
+                'FIORI E SPECIALITÀ': 'flowers',
+                'TATAKI': 'tataki',
+                'CARPACCIO & TARTARE': 'carpaccio-tartare',
+                'ANTIPASTI': 'antipasti',
+                'INSALATE': 'insalate',
+                'ZUPPE': 'zuppe',
+                'ANTIPASTI CALDI': 'antipasti-caldi',
+                'RISO & PASTA': 'riso-pasta',
+                'TARTARE': 'tartare',
+                'ANTIPASTI CROCCANTI': 'antipasti-croccanti',
+                'PANINI FRITTI': 'panini-fritti',
+                'TACOS': 'tacos',
+                'SASHIMI': 'sashimi',
+                'CARPACCIO': 'carpaccio',
+                'DON (CIALDE DI RISO)': 'don',
+                'POKE\'': 'poke',
+                'URAMAKI': 'uramaki',
+                'GUNKAN': 'gunkan',
+                'NIGIRI': 'nigiri',
+                'FUTOMAKI & TAYOMA': 'futomaki',
+                'TEMAKI': 'temaki',
+                'MISTI DELLO CHEF': 'misti-chef',
+                'ONIGIRI': 'onigiri',
+                'OSHI SUSHI': 'oshi-sushi',
+                'SECONDI PIATTI': 'secondi',
+                'SPIEDINI & GRIGLIA': 'spiedini',
+                'THAI': 'thai'
+            };
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                // Controlla se è una nuova categoria
+                if (line && !line.match(/^\d/) && !line.startsWith('Allergie:') && !line.startsWith('Limitazione:') && line !== '') {
+                    let foundCategory = false;
+                    for (const cat in categoryMap) {
+                        if (line.includes(cat)) {
+                            currentCategory = categoryMap[cat];
+                            foundCategory = true;
+                            break;
+                        }
+                    }
+                    if (!foundCategory && !line.includes('.')) {
+                        // Potrebbe essere una sottocategoria o titolo
+                        continue;
+                    }
+                }
+                
+                // Controlla se è una riga di prodotto (inizia con numero e punto)
+                if (line.match(/^(\d+|\d+[a-zA-Z]?)\./)) {
+                    // Salva il prodotto precedente se esiste
+                    if (currentProduct) {
+                        products.push(currentProduct);
+                    }
+                    
+                    const match = line.match(/^(\d+|\d+[a-zA-Z]?)\.\s*(.+)/);
+                    if (match) {
+                        const code = match[1].trim();
+                        const nameIt = match[2].trim();
+                        
+                        // Cerca traduzioni approssimative basate sul nome italiano
+                        const nameEn = translateNameToEnglish(nameIt);
+                        const nameZh = translateNameToChinese(nameIt);
+                        
+                        currentProduct = {
+                            id: code,
+                            code: code,
+                            name: { it: nameIt, en: nameEn, zh: nameZh },
+                            desc: { it: '', en: '', zh: '' },
+                            allergens: [],
+                            limit: 'none',
+                            category: currentCategory || 'other'
+                        };
+                        inDescription = true;
+                    }
+                }
+                // Controlla se è la descrizione (riga dopo il nome del prodotto)
+                else if (currentProduct && inDescription && line && !line.startsWith('Allergie:') && !line.startsWith('Limitazione:')) {
+                    currentProduct.desc.it = line;
+                    currentProduct.desc.en = translateDescriptionToEnglish(line);
+                    currentProduct.desc.zh = translateDescriptionToChinese(line);
+                    inDescription = false;
+                }
+                // Controlla se è la riga delle allergie
+                else if (currentProduct && line.startsWith('Allergie:')) {
+                    const allergensText = line.replace('Allergie:', '').trim();
+                    const allergenList = parseAllergens(allergensText);
+                    currentProduct.allergens = allergenList;
+                }
+                // Controlla se è la riga della limitazione
+                else if (currentProduct && line.startsWith('Limitazione:')) {
+                    const limitText = line.replace('Limitazione:', '').trim();
+                    currentProduct.limit = limitText === 'Nessuna' ? 'none' : limitText;
+                }
+            }
+            
+            // Aggiungi l'ultimo prodotto
+            if (currentProduct) {
+                products.push(currentProduct);
+            }
+            
+            return products;
+        }
+
+        // Funzioni di traduzione semplificate
+        function translateNameToEnglish(nameIt) {
+            const translations = {
+                'GAMBERI': 'SHRIMP',
+                'SPECIAL': 'SPECIAL',
+                'PZ': 'PCS',
+                'GAMBERONI': 'PRAWNS',
+                'KATAIFI': 'KATAIFI',
+                'EBI': 'EBI',
+                'FLOWER': 'FLOWER',
+                'PINK': 'PINK',
+                'WHITE': 'WHITE',
+                'TROPICALE': 'TROPICAL',
+                'SPRINT': 'SPRINT',
+                'VEGETARIANO': 'VEGETARIAN',
+                'SAKE': 'SALMON',
+                'MAGURO': 'TUNA',
+                'URAMAKI': 'URAMAKI',
+                'ROLL': 'ROLL',
+                'TATAKI': 'TATAKI',
+                'TONNO': 'TUNA',
+                'SALMONE': 'SALMON',
+                'CARPACCIO': 'CARPACCIO',
+                'JUN': 'JUN',
+                'SELECTION': 'SELECTION',
+                'BURRATA': 'BURRATA',
+                'TARTAR': 'TARTARE',
+                'MIX': 'MIX',
+                'INVOLTINO': 'SPRING ROLL',
+                'PRIMAVERA': 'VEGETABLE',
+                'GIAPPONESE': 'JAPANESE',
+                'NUVOLE': 'CLOUDS',
+                'DI': 'OF',
+                'EDAMAME': 'EDAMAME',
+                'DIM SUM': 'DIM SUM',
+                'MANZO': 'BEEF',
+                'NERO': 'BLACK',
+                'GIALLO': 'YELLOW',
+                'PANE': 'BREAD',
+                'CINESE': 'CHINESE',
+                'AL VAPORE': 'STEAMED',
+                'CONIGLIETTO': 'BUNNY',
+                'RAVIOLI': 'DUMPLINGS',
+                'VERDURE': 'VEGETABLES',
+                'CARNE': 'MEAT',
+                'SHAOMAI': 'SHAOMAI',
+                'POLLO': 'CHICKEN',
+                'ALLA GRIGLIA': 'GRILLED',
+                'INSALATA': 'SALAD',
+                'CON': 'WITH',
+                'AVOCADO': 'AVOCADO',
+                'SESAMO': 'SESAME',
+                'POLIPO': 'OCTOPUS',
+                'PATATE': 'POTATOES',
+                'DI MARE': 'SEAFOOD',
+                'GAMBERI COCKTAIL': 'SHRIMP COCKTAIL',
+                'SUNOMONO': 'SUNOMONO',
+                'WAKAME': 'WAKAME',
+                'GOMA': 'GOMA',
+                'ZUPPA': 'SOUP',
+                'MISTOSHIRU': 'MISO SOUP',
+                'AGROPICCANTE': 'SOUR & SPICY',
+                'ASPARAGI': 'ASPARAGUS',
+                'PATATINE': 'FRENCH FRIES',
+                'FRITTE': 'FRIED',
+                'MEDITERRANEA': 'MEDITERRANEAN',
+                'CROCCHETTE': 'CROQUETTES',
+                'TOAST': 'TOAST',
+                'CALAMARI': 'SQUID',
+                'FRITTO': 'FRIED',
+                'CHELE': 'CLAWS',
+                'GRANCHIO': 'CRAB',
+                'POLPETTE': 'MEATBALLS',
+                'TEMPURA': 'TEMPURA',
+                'MISTA': 'MIXED',
+                'BIANCO': 'WHITE',
+                'CANTONESE': 'CANTONESE',
+                'CON RISO': 'WITH RICE',
+                'AL CURRY': 'CURRY',
+                'GNOCCHI': 'GNOCCHI',
+                'SPAGHETTI': 'SPAGHETTI',
+                'DI SOIA': 'SOY',
+                'PICCANTE': 'SPICY',
+                'ALLA PIASTRA': 'ON HOT PLATE',
+                'DI RISO': 'RICE',
+                'TAGLIATELLE': 'NOODLES',
+                'COL POMODORO': 'WITH TOMATO SAUCE',
+                'YAKI': 'YAKI',
+                'UDON': 'UDON',
+                'SOBA': 'SOBA',
+                'RAMEN': 'RAMEN',
+                'FRUTTI DI MARE': 'SEAFOOD',
+                'TUNA': 'TUNA',
+                'AVOCADO': 'AVOCADO',
+                'ARANCIA': 'ORANGE',
+                'EDITION': 'EDITION',
+                'BLACK': 'BLACK',
+                'VEGGIE': 'VEGGIE',
+                'BURRATA': 'BURRATA',
+                'MILLE FOGLIE': 'MILLE FEUILLE',
+                'CHIPS': 'CHIPS',
+                'SUNRISE': 'SUNRISE',
+                'TRAMEZZINO': 'SANDWICH',
+                'HAMBURGER': 'HAMBURGER',
+                'VEGGE': 'VEGGIE',
+                'ALGA': 'SEAWEED',
+                'SPECIALE': 'SPECIAL',
+                'RED EBI': 'RED SHRIMP',
+                'FLAMBÉ': 'FLAMBÉ',
+                'SUZUKI': 'SEA BASS',
+                'SCAMPI': 'SCAMPI',
+                'LOVE': 'LOVE',
+                'CIRASHI': 'CHIRASHI',
+                'DON': 'RICE BOWL',
+                'TEKKA': 'TEKKA',
+                'ANGUILLA': 'EEL',
+                'POKE\'': 'POKE',
+                'CLASSIC': 'CLASSIC',
+                'KAORY': 'KAORY',
+                'CALIFORNIA': 'CALIFORNIA',
+                'SPICY': 'SPICY',
+                'EBITEN': 'EBITEN',
+                'MIURA': 'MIURA',
+                'TIGER': 'TIGER',
+                'PLUS': 'PLUS',
+                'DRAGON': 'DRAGON',
+                'IMPERIALE': 'IMPERIAL',
+                'SCOTTATO': 'SEARED',
+                'FANTASIA': 'FANTASY',
+                'GENOVESE': 'GENOVESE',
+                'PERLA': 'PEARL',
+                'RAINBOW': 'RAINBOW',
+                'ASTICE': 'LOBSTER',
+                'GUNKAN': 'GUNKAN',
+                'TOBIKO': 'TOBIKO',
+                'IKURA': 'IKURA',
+                'PISTACCHIO': 'PISTACHIO',
+                'MANGO': 'MANGO',
+                'PURE\'': 'PUREE',
+                'SOY': 'SOY',
+                'BOWL': 'BOWL',
+                'EBI': 'SHRIMP',
+                'KANI': 'CRAB',
+                'WURSTEL': 'SAUSAGE',
+                'SAKE': 'SALMON',
+                'KAPPA': 'CUCUMBER',
+                'FUTOMAKI': 'FUTOMAKI',
+                'TAYOMA': 'TAYOMA',
+                'HOSOMAKI': 'HOSOMAKI',
+                'FIRE': 'FIRE',
+                'PHILADELPHIA': 'PHILADELPHIA',
+                'TEMAKI': 'TEMAKI',
+                'PESCE': 'FISH',
+                'ANGUILLA': 'EEL',
+                'X1': 'X1',
+                'X2': 'X2',
+                'NIGIRI': 'NIGIRI',
+                'ZAFFERANO': 'SAFFRON',
+                'CHEDDAR': 'CHEDDAR',
+                'MAXI': 'MAXI',
+                'BOX': 'BOX',
+                'MEDIO': 'MEDIUM',
+                'MAKI': 'MAKI',
+                'SUSHI': 'SUSHI',
+                'ONIGIRI': 'ONIGIRI',
+                'HORO': 'HORO',
+                'OSHI': 'OSHI',
+                'OSHISAKE': 'OSHI SALMON',
+                'OSHIKAORY': 'OSHI KAORY',
+                'OSHIJUN': 'OSHI JUN',
+                'OSHITEN': 'OSHI TEMPURA',
+                'OSHIVEGE': 'OSHI VEGGIE',
+                'CON MANDORLE': 'WITH ALMONDS',
+                'FUNGHI': 'MUSHROOMS',
+                'BAMBÙ': 'BAMBOO',
+                'LIMONE': 'LEMON',
+                'AL CURRY': 'CURRY',
+                'IN SALSA': 'IN SAUCE',
+                'AGRODOLCE': 'SWEET AND SOUR',
+                'VITELLO': 'VEAL',
+                'MAIALE': 'PORK',
+                'SALE': 'SALT',
+                'PEPE': 'PEPER',
+                'ASPARAGI': 'ASPARAGUS',
+                'GAMBERONI': 'PRAWNS',
+                'CALAMARI': 'SQUID',
+                'COZZE': 'MUSSELS',
+                'MARINARA': 'MARINARA',
+                'FRESCO': 'FRESH',
+                'ALL\'OLIO BOLLENTE': 'WITH HOT OIL',
+                'BRANZINO': 'SEA BASS',
+                'TOUFU': 'TOFU',
+                'STUFATO': 'STEWED',
+                'MISTE': 'MIXED',
+                'SALTATE': 'SAUTEED',
+                'SPIEDINI': 'SKEWERS',
+                'DI': 'OF',
+                'AGNELLO': 'LAMB',
+                'ZUCCHINE': 'ZUCCHINI',
+                'CIPOLLE': 'ONIONS',
+                'MELANZANE': 'EGGPLANT',
+                'MISTO': 'MIXED',
+                'YAKI TORI': 'YAKITORI',
+                'PESCE SPADA': 'SWORDFISH',
+                'THAI': 'THAI'
+            };
+            
+            let englishName = nameIt;
+            for (const [it, en] of Object.entries(translations)) {
+                englishName = englishName.replace(new RegExp(it, 'gi'), en);
+            }
+            return englishName;
+        }
+
+        function translateNameToChinese(nameIt) {
+            const translations = {
+                'GAMBERI': '虾',
+                'SPECIAL': '特制',
+                'PZ': '个',
+                'GAMBERONI': '大虾',
+                'KATAIFI': '卡塔伊菲',
+                'EBI': '虾',
+                'FLOWER': '之花',
+                'PINK': '粉红',
+                'WHITE': '白',
+                'TROPICALE': '热带',
+                'SPRINT': '冲刺',
+                'VEGETARIANO': '素食',
+                'SAKE': '三文鱼',
+                'MAGURO': '金枪鱼',
+                'URAMAKI': '里卷',
+                'ROLL': '卷',
+                'TATAKI': '炙烤',
+                'TONNO': '金枪鱼',
+                'SALMONE': '三文鱼',
+                'CARPACCIO': '生牛肉片',
+                'JUN': '精选',
+                'SELECTION': '选择',
+                'BURRATA': '布拉塔',
+                'TARTAR': '鞑靼',
+                'MIX': '混合',
+                'INVOLTINO': '春卷',
+                'PRIMAVERA': '蔬菜',
+                'GIAPPONESE': '日式',
+                'NUVOLE': '云',
+                'DI': '的',
+                'EDAMAME': '毛豆',
+                'DIM SUM': '点心',
+                'MANZO': '牛肉',
+                'NERO': '黑',
+                'GIALLO': '黄',
+                'PANE': '面包',
+                'CINESE': '中式',
+                'AL VAPORE': '蒸',
+                'CONIGLIETTO': '兔子',
+                'RAVIOLI': '饺子',
+                'VERDURE': '蔬菜',
+                'CARNE': '肉',
+                'SHAOMAI': '烧卖',
+                'POLLO': '鸡肉',
+                'ALLA GRIGLIA': '烤',
+                'INSALATA': '沙拉',
+                'CON': '配',
+                'AVOCADO': '鳄梨',
+                'SESAMO': '芝麻',
+                'POLIPO': '章鱼',
+                'PATATE': '土豆',
+                'DI MARE': '海鲜',
+                'GAMBERI COCKTAIL': '虾鸡尾酒',
+                'SUNOMONO': '酢物',
+                'WAKAME': '裙带菜',
+                'GOMA': '芝麻',
+                'ZUPPA': '汤',
+                'MISTOSHIRU': '味噌汤',
+                'AGROPICCANTE': '酸辣',
+                'ASPARAGI': '芦笋',
+                'PATATINE': '薯条',
+                'FRITTE': '炸',
+                'MEDITERRANEA': '地中海',
+                'CROCCHETTE': '炸丸子',
+                'TOAST': '吐司',
+                'CALAMARI': '鱿鱼',
+                'FRITTO': '炸',
+                'CHELE': '钳',
+                'GRANCHIO': '蟹',
+                'POLPETTE': '肉丸',
+                'TEMPURA': '天妇罗',
+                'MISTA': '混合',
+                'BIANCO': '白',
+                'CANTONESE': '广东',
+                'CON RISO': '配饭',
+                'AL CURRY': '咖喱',
+                'GNOCCHI': '团子',
+                'SPAGHETTI': '面条',
+                'DI SOIA': '大豆',
+                'PICCANTE': '辣',
+                'ALLA PIASTRA': '铁板',
+                'DI RISO': '米',
+                'TAGLIATELLE': '面条',
+                'COL POMODORO': '番茄酱',
+                'YAKI': '烧',
+                'UDON': '乌冬',
+                'SOBA': '荞麦',
+                'RAMEN': '拉面',
+                'FRUTTI DI MARE': '海鲜',
+                'TUNA': '金枪鱼',
+                'AVOCADO': '鳄梨',
+                'ARANCIA': '橙子',
+                'EDITION': '版',
+                'BLACK': '黑',
+                'VEGGIE': '素食',
+                'BURRATA': '布拉塔',
+                'MILLE FOGLIE': '千层',
+                'CHIPS': '薯片',
+                'SUNRISE': '日出',
+                'TRAMEZZINO': '三明治',
+                'HAMBURGER': '汉堡',
+                'VEGGE': '素食',
+                'ALGA': '海藻',
+                'SPECIALE': '特制',
+                'RED EBI': '红虾',
+                'FLAMBÉ': '火焰',
+                'SUZUKI': '鲈鱼',
+                'SCAMPI': '虾蛄',
+                'LOVE': '爱',
+                'CIRASHI': '散寿司',
+                'DON': '丼',
+                'TEKKA': '铁火',
+                'ANGUILLA': '鳗鱼',
+                'POKE\'': '波奇',
+                'CLASSIC': '经典',
+                'KAORY': '香',
+                'CALIFORNIA': '加州',
+                'SPICY': '辣',
+                'EBITEN': '虾天',
+                'MIURA': '三浦',
+                'TIGER': '老虎',
+                'PLUS': '加',
+                'DRAGON': '龙',
+                'IMPERIALE': '帝国',
+                'SCOTTATO': '炙',
+                'FANTASIA': '幻想',
+                'GENOVESE': '热那亚',
+                'PERLA': '珍珠',
+                'RAINBOW': '彩虹',
+                'ASTICE': '龙虾',
+                'GUNKAN': '军舰',
+                'TOBIKO': '飞鱼籽',
+                'IKURA': '三文鱼籽',
+                'PISTACCHIO': '开心果',
+                'MANGO': '芒果',
+                'PURE\'': '泥',
+                'SOY': '大豆',
+                'BOWL': '碗',
+                'EBI': '虾',
+                'KANI': '蟹',
+                'WURSTEL': '香肠',
+                'SAKE': '三文鱼',
+                'KAPPA': '黄瓜',
+                'FUTOMAKI': '太卷',
+                'TAYOMA': '豆皮',
+                'HOSOMAKI': '细卷',
+                'FIRE': '火',
+                'PHILADELPHIA': '费城',
+                'TEMAKI': '手卷',
+                'PESCE': '鱼',
+                'ANGUILLA': '鳗鱼',
+                'X1': 'X1',
+                'X2': 'X2',
+                'NIGIRI': '握寿司',
+                'ZAFFERANO': '藏红花',
+                'CHEDDAR': '切达',
+                'MAXI': '超大',
+                'BOX': '盒',
+                'MEDIO': '中',
+                'MAKI': '卷',
+                'SUSHI': '寿司',
+                'ONIGIRI': '饭团',
+                'HORO': '宝',
+                'OSHI': '押',
+                'OSHISAKE': '押三文鱼',
+                'OSHIKAORY': '押香',
+                'OSHIJUN': '押精选',
+                'OSHITEN': '押天妇罗',
+                'OSHIVEGE': '押素食',
+                'CON MANDORLE': '配杏仁',
+                'FUNGHI': '蘑菇',
+                'BAMBÙ': '竹笋',
+                'LIMONE': '柠檬',
+                'AL CURRY': '咖喱',
+                'IN SALSA': '酱汁',
+                'AGRODOLCE': '酸甜',
+                'VITELLO': '小牛肉',
+                'MAIALE': '猪肉',
+                'SALE': '盐',
+                'PEPE': '胡椒',
+                'ASPARAGI': '芦笋',
+                'GAMBERONI': '大虾',
+                'CALAMARI': '鱿鱼',
+                'COZZE': '贻贝',
+                'MARINARA': '玛丽娜拉',
+                'FRESCO': '新鲜',
+                'ALL\'OLIO BOLLENTE': '热油',
+                'BRANZINO': '鲈鱼',
+                'TOUFU': '豆腐',
+                'STUFATO': '炖',
+                'MISTE': '混合',
+                'SALTATE': '炒',
+                'SPIEDINI': '串',
+                'DI': '的',
+                'AGNELLO': '羊肉',
+                'ZUCCHINE': '西葫芦',
+                'CIPOLLE': '洋葱',
+                'MELANZANE': '茄子',
+                'MISTO': '混合',
+                'YAKI TORI': '烧鸟',
+                'PESCE SPADA': '剑鱼',
+                'THAI': '泰式'
+            };
+            
+            let chineseName = nameIt;
+            for (const [it, zh] of Object.entries(translations)) {
+                chineseName = chineseName.replace(new RegExp(it, 'gi'), zh);
+            }
+            return chineseName;
+        }
+
+        function translateDescriptionToEnglish(descIt) {
+            // Traduzione semplificata delle descrizioni
+            const translations = {
+                'Gambero': 'Shrimp',
+                'fritto': 'fried',
+                'avvolto': 'wrapped',
+                'negli': 'in the',
+                'spaghetti': 'spaghetti',
+                'di patate': 'potato',
+                'gamberone': 'prawn',
+                'o': 'or',
+                'kataifi': 'kataifi',
+                'salmone': 'salmon',
+                'scottato': 'seared',
+                'salsa': 'sauce',
+                'teriyaki': 'teriyaki',
+                'spicy': 'spicy',
+                'e': 'and',
+                'Fiori': 'Flowers',
+                'zucca': 'zucchini',
+                'branzino': 'sea bass',
+                'semi': 'seeds',
+                'sesamo': 'sesame',
+                'Mango': 'Mango',
+                'cetriolo': 'cucumber',
+                'mango passion': 'mango passion',
+                'ponzu': 'ponzu',
+                'Sfoglia': 'Sheet',
+                'riso': 'rice',
+                'frutti': 'fruits',
+                'stagione': 'season',
+                'insalata': 'salad',
+                'maionese': 'mayonnaise',
+                'speciale': 'special',
+                'al': 'to the',
+                'Gamberi': 'Shrimp',
+                'rossi': 'red',
+                'Mazara': 'Mazara',
+                'avocado': 'avocado',
+                'pesce': 'fish',
+                'misto': 'mixed',
+                'scaglie': 'flakes',
+                'mandorle': 'almonds',
+                'tobiko': 'tobiko',
+                'venere': 'venus',
+                'cotto': 'cooked',
+                'tritato': 'minced',
+                'sopra': 'above',
+                'tonno': 'tuna',
+                'con': 'with',
+                'cipolle': 'onions',
+                'pomodorini': 'cherry tomatoes',
+                'mix': 'mix',
+                'fresca': 'fresh',
+                'yogurt': 'yogurt',
+                'light': 'light',
+                'fragole': 'strawberries',
+                'scampi': 'scampi',
+                'limone': 'lemon',
+                'cereali': 'cereals',
+                'ananas': 'pineapple',
+                'arancia': 'orange',
+                'Croccante': 'Crispy',
+                'pasta': 'dough',
+                'sfoglia': 'sheet',
+                'verdure': 'vegetables',
+                'carne': 'meat',
+                'Chips': 'Chips',
+                'gusto': 'taste',
+                'purè': 'puree',
+                'patate': 'potatoes',
+                'Fagioli': 'Beans',
+                'soia': 'soy',
+                'Ravioli': 'Dumplings',
+                'grano': 'wheat',
+                'saraceno': 'buckwheat',
+                'ripieno': 'filling',
+                'manzo': 'beef',
+                'calamari': 'squid',
+                'nero': 'black',
+                'seppia': 'cuttlefish',
+                'merluzzo': 'cod',
+                'Sofficissime': 'Very soft',
+                'nuvole': 'clouds',
+                'senza': 'without',
+                'tuorlo': 'yolk',
+                'pollo': 'chicken',
+                'mista': 'mixed',
+                'verdure': 'vegetables',
+                'salsa': 'sauce',
+                'Jun': 'Jun',
+                'Sedano': 'Celery',
+                'frutti di mare': 'seafood',
+                'aceto': 'vinegar',
+                'olio': 'oil',
+                'extravergine': 'extra virgin',
+                'cocktail': 'cocktail',
+                'Alghe': 'Seaweed',
+                'fresche': 'fresh',
+                'piccanti': 'spicy',
+                'soia': 'soy',
+                'alghe': 'seaweed',
+                'tofu': 'tofu',
+                'uovo': 'egg',
+                'asparagi': 'asparagus',
+                'Patatine': 'Potatoes',
+                'fritte': 'fried',
+                'spicchi': 'wedges',
+                'erbe': 'herbs',
+                'aromatiche': 'aromatic',
+                'Crocchette': 'Croquetes',
+                'Cotoletta': 'Cutlet',
+                'Toast': 'Toast',
+                'ripieno': 'filling',
+                'Calamari': 'Squid',
+                'Chele': 'Claws',
+                'granchio': 'crab',
+                'Bocconcini': 'Bites',
+                'gamberoni': 'prawns',
+                'polipo': 'octopus',
+                'Riso': 'Rice',
+                'bianco': 'white',
+                'niente': 'nothing',
+                'saltato': 'stir-fried',
+                'prosciutto': 'ham',
+                'sopra': 'on top',
+                'curry': 'curry',
+                'gnocchi': 'gnocchi',
+                'di riso': 'rice',
+                'saltati': 'stir-fried',
+                'tagliatelle': 'noodles',
+                'passata': 'puree',
+                'pomodoro': 'tomato',
+                'brodo': 'broth',
+                'a cubetti': 'diced',
+                'zenzero': 'ginger',
+                'd\'oliva': 'olive',
+                'venere': 'venus',
+                'spaghetti': 'spaghetti',
+                'kataifi': 'kataifi',
+                'sfoglia': 'sheet',
+                'philadelphia': 'philadelphia',
+                'paprika': 'paprika',
+                'caramellate': 'caramelized',
+                'surimi': 'surimi',
+                'cetriolo': 'cucumber',
+                'avocado': 'avocado',
+                'cheddar': 'cheddar',
+                'hamburger': 'hamburger',
+                'cialde': 'wafers',
+                'granelli': 'granules',
+                'nocciola': 'hazelnut',
+                'wasabi': 'wasabi',
+                'scampi': 'scampi',
+                'edamame': 'edamame',
+                'goma wakame': 'sesame seaweed',
+                'miele': 'honey',
+                'cipolle fritte': 'fried onions',
+                'alghe': 'seaweed',
+                'philadelphia': 'philadelphia',
+                'cipolle fritte': 'fried onions',
+                'grattugia': 'grater',
+                'lime': 'lime'
+            };
+            
+            let englishDesc = descIt;
+            for (const [it, en] of Object.entries(translations)) {
+                englishDesc = englishDesc.replace(new RegExp(it, 'gi'), en);
+            }
+            return englishDesc;
+        }
+
+        function translateDescriptionToChinese(descIt) {
+            // Traduzione semplificata in cinese
+            const translations = {
+                'Gambero': '虾',
+                'fritto': '炸',
+                'avvolto': '裹',
+                'negli': '在',
+                'spaghetti': '面条',
+                'di patates': '土豆',
+                'gamberone': '大虾',
+                'o': '或',
+                'kataifi': '卡塔伊菲',
+                'salmone': '三文鱼',
+                'scottato': '炙',
+                'salsa': '酱',
+                'teriyaki': '照烧',
+                'spicy': '辣',
+                'e': '和',
+                'Fiori': '花',
+                'zucca': '南瓜',
+                'branzino': '鲈鱼',
+                'semi': '籽',
+                'sesamo': '芝麻',
+                'Mango': '芒果',
+                'cetriolo': '黄瓜',
+                'mango passion': '芒果百香果',
+                'ponzu': '橙醋',
+                'Sfoglia': '纸',
+                'riso': '米饭',
+                'frutti': '水果',
+                'stagione': '季节',
+                'insalata': '沙拉',
+                'maionese': '蛋黄酱',
+                'speciale': '特制',
+                'al': '的',
+                'Gamberi': '虾',
+                'rossi': '红',
+                'Mazara': '马扎拉',
+                'avocado': '鳄梨',
+                'pesce': '鱼',
+                'misto': '混合',
+                'scaglie': '片',
+                'mandorle': '杏仁',
+                'tobiko': '飞鱼籽',
+                'venere': '维纳斯',
+                'cotto': '熟',
+                'tritato': '碎',
+                'sopra': '上面',
+                'tonno': '金枪鱼',
+                'con': '配',
+                'cipolle': '洋葱',
+                'pomodorini': '小番茄',
+                'mix': '混合',
+                'fresca': '新鲜',
+                'yogurt': '酸奶',
+                'light': '轻',
+                'fragole': '草莓',
+                'scampi': '虾蛄',
+                'limone': '柠檬',
+                'cereali': '谷物',
+                'ananas': '菠萝',
+                'arancia': '橙子',
+                'Croccante': '脆',
+                'pasta': '面皮',
+                'sfoglia': '层',
+                'verdure': '蔬菜',
+                'carne': '肉',
+                'Chips': '薯片',
+                'gusto': '口味',
+                'purè': '泥',
+                'patate': '土豆',
+                'Fagioli': '豆',
+                'soia': '大豆',
+                'Ravioli': '饺子',
+                'grano': '小麦',
+                'saraceno': '荞麦',
+                'ripieno': '馅',
+                'manzo': '牛肉',
+                'calamari': '鱿鱼',
+                'nero': '黑',
+                'seppia': '墨鱼',
+                'merluzzo': '鳕鱼',
+                'Sofficissime': '非常柔软',
+                'nuvole': '云',
+                'senza': '没有',
+                'tuorlo': '蛋黄',
+                'pollo': '鸡肉',
+                'mista': '混合',
+                'verdure': '蔬菜',
+                'salsa': '酱汁',
+                'Jun': '精选',
+                'Sedano': '芹菜',
+                'frutti di mare': '海鲜',
+                'aceto': '醋',
+                'olio': '油',
+                'extravergine': '特级初榨',
+                'cocktail': '鸡尾酒',
+                'Alghe': '海藻',
+                'fresche': '新鲜',
+                'piccanti': '辣',
+                'soia': '大豆',
+                'alghe': '海藻',
+                'tofu': '豆腐',
+                'uovo': '鸡蛋',
+                'asparagi': '芦笋',
+                'Patatine': '薯条',
+                'fritte': '炸',
+                'spicchi': '瓣',
+                'erbe': '香草',
+                'aromatiche': '芳香',
+                'Crocchette': '炸丸子',
+                'Cotoletta': '肉排',
+                'Toast': '吐司',
+                'ripieno': '馅',
+                'Calamari': '鱿鱼',
+                'Chele': '钳',
+                'granchio': '蟹',
+                'Bocconcini': '小块',
+                'gamberoni': '大虾',
+                'polipo': '章鱼',
+                'Riso': '米饭',
+                'bianco': '白',
+                'niente': '没有',
+                'saltato': '炒',
+                'prosciutto': '火腿',
+                'sopra': '上面',
+                'curry': '咖喱',
+                'gnocchi': '团子',
+                'di riso': '米',
+                'saltati': '炒',
+                'tagliatelle': '面条',
+                'passata': '酱',
+                'pomodoro': '番茄',
+                'brodo': '汤',
+                'a cubetti': '切块',
+                'zenzero': '姜',
+                'd\'oliva': '橄榄',
+                'venere': '维纳斯',
+                'spaghetti': '面条',
+                'kataifi': '卡塔伊菲',
+                'sfoglia': '层',
+                'philadelphia': '费城奶酪',
+                'paprika': '红椒粉',
+                'caramellate': '焦糖化',
+                'surimi': '鱼糕',
+                'cetriolo': '黄瓜',
+                'avocado': '鳄梨',
+                'cheddar': '切达奶酪',
+                'hamburger': '汉堡',
+                'cialde': '华夫',
+                'granelli': '颗粒',
+                'nocciola': '榛子',
+                'wasabi': '芥末',
+                'scampi': '虾蛄',
+                'edamame': '毛豆',
+                'goma wakame': '芝麻裙带菜',
+                'miele': '蜂蜜',
+                'cipolle fritte': '炸洋葱',
+                'alghe': '海藻',
+                'philadelphia': '费城奶酪',
+                'cipolle fritte': '炸洋葱',
+                'grattugia': '磨碎',
+                'lime': '青柠'
+            };
+            
+            let chineseDesc = descIt;
+            for (const [it, zh] of Object.entries(translations)) {
+                chineseDesc = chineseDesc.replace(new RegExp(it, 'gi'), zh);
+            }
+            return chineseDesc;
+        }
+
+        // Funzione per analizzare gli allergeni dal testo
+        function parseAllergens(allergensText) {
+            const allergens = [];
+            const parts = allergensText.split(',').map(part => part.trim().toLowerCase());
+            
+            for (const part of parts) {
+                if (allergenMap[part]) {
+                    if (!allergens.includes(allergenMap[part])) {
+                        allergens.push(allergenMap[part]);
+                    }
+                } else {
+                    // Cerca corrispondenze parziali
+                    for (const key in allergenMap) {
+                        if (part.includes(key) || key.includes(part)) {
+                            if (!allergens.includes(allergenMap[key])) {
+                                allergens.push(allergenMap[key]);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            return allergens;
+        }
+
+        // Menu completo con tutti i piatti (284 prodotti)
+        const menuText = `FIORI E SPECIALITÀ
+808. GAMBERI SPECIAL 2 PZ
+Gambero fritto avvolto negli spaghetti di patate.
+Allergie: Crostacei, Cereali.
+Limitazione: Nessuna
+
+809. GAMBERONI KATAIFI 1 PZ
+Gamberone fritto o avvolto negli spaghetti kataifi.
+Allergie: Crostacei, Cereali.
+Limitazione: Nessuna
+
+801. EBI FLOWER 2 PZ
+Gambero fritto o, salmone scottato, salsa teriyaki, salsa spicy e spaghetti kataifi.
+Allergie: Crostacei, Piccante, Cereali, Soia.
+Limitazione: Nessuna
+
+802. PINK FLOWER 2 PZ
+Fiori di zucca fritto o, salmone scottato, salsa spicy e semi di sesamo.
+Allergie: Pesce, Cereali, Piccante, Semi di sesamo.
+Limitazione: Nessuna
+
+803. WHITE FLOWER 2 PZ
+Fiori di zucca fritto o, branzino scottato, salsa spicy e semi di sesamo.
+Allergie: Pesce, Cereali, Piccante, Semi di sesamo.
+Limitazione: Nessuna
+
+804. FLOWER TROPICALE 2 PZ
+Mango, cetriolo, salmone, salsa mango passion, salsa ponzu e semi di sesamo.
+Allergie: Pesce, Cereali, Soia, Semi di sesamo, Agrumi.
+Limitazione: Nessuna
+
+805. SPRINT VEGETARIANO 2 PZ
+Sfoglia di riso con cetriolo, frutti di stagione, insalata e salsa mango passion.
+Allergie: Vegetariana.
+Limitazione: Nessuna
+
+806. SPRINT GAMBERO 2 PZ
+Sfoglia di riso con gambero fritto o, maionese, insalata, salsa speciale al sesamo e salsa teriyaki.
+Allergie: Crostacei, Uova, Soia, Cereali, Semi di sesamo.
+Limitazione: Nessuna
+
+TATAKI
+810. TATAKI SPECIAL SAKE
+Salmone scottato con sesamo, salsa mango passion, scaglie di pistacchio e tobiko.
+Allergie: Pesce, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+811. TATAKI SPECIAL TONNO
+Tonno scottato con sesamo, salsa mango passion, scaglie di pistacchio e tobiko.
+Allergie: Pesce, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+812. TATAKI SALMONE LOVE SESAMO
+Salmone scottato con sesamo, salsa speciale al sesamo e scaglie di pistacchio.
+Allergie: Pesce, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+813. TATAKI TONNO LOVE SESAMO
+Tonno scottato con sesamo, salsa speciale al sesamo e scaglie di pistacchio.
+Allergie: Pesce, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+CARPACCIO & TARTARE
+814. CARPACCIO JUN SELECTION
+Pesce misto scottato con cipolle, pomodorini e salsa ponzu.
+Allergie: Pesce, Crostacei, Soia, Agrumi.
+Limitazione: Nessuna
+
+815. BURRATA SELECTION
+Mix di pesce con la salsa speciale fatta di burrata fresca, yogurt light, salsa sesamo e scaglie di pistacchio.
+Allergie: Lattosio, Pesce, Crostacei, Frutta a guscio, Semi di sesamo.
+Limitazione: Nessuna
+
+816. TARTAR SALMONE TROPICALE
+Salmone, fragole, salsa mango passion e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+817. TARTAR TONNO TROPICALE
+Tonno, fragole, salsa mango passion e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+818. TARTAR JUN
+Scampi tritato, salmone con salsa limone e semi di sesamo.
+Allergie: Pesce, Crostacei, Semi di sesamo, Agrumi.
+Limitazione: Nessuna
+
+819. TARTAR VEGETARIANO
+Mix di cereali, ananas, arancia, con la salsa speciale fatta di burrata fresca, yogurt light e salsa mango passion.
+Allergie: Lattosio, Frutta a guscio, Agrumi, Vegetariano.
+Limitazione: Nessuna
+
+ANTIPASTI
+01. INVOLTINO PRIMAVERA
+Croccante pasta sfoglia con verdure.
+Allergie: Vegetariano, Cereali.
+Limitazione: Nessuna
+
+02. INVOLTINO GIAPPONESE
+Croccante pasta sfoglia con carne e verdure.
+Allergie: Cereali.
+Limitazione: Nessuna
+
+03. NUVOLE DI GAMBERI
+Chips a gusto di gambero.
+Allergie: Crostacei, Cereali.
+Limitazione: Nessuna
+
+04. INVOLTINO DI GAMBERI
+Croccante pasta sfoglia con gambero e purè di patate.
+Allergie: Cereali, Crostacei.
+Limitazione: Nessuna
+
+05. EDAMAME
+Fagioli di soia.
+Allergie: Vegetariano, Soia.
+Limitazione: Nessuna
+
+06. DIM SUM MIX
+Ravioli misti di grano saraceno.
+Allergie: Cereali, Crostacei, Pesce.
+Limitazione: MAX 1 VOLTA
+
+07. DIM SUM MANZO
+Ravioli di grano saraceno con ripieno di manzo.
+Allergie: Cereali.
+Limitazione: MAX 1 VOLTA
+
+08. DIM SUM NERO
+Ravioli di grano saraceno con ripieno di calamari e nero di seppia.
+Allergie: Cereali, Molluschi.
+Limitazione: MAX 1 VOLTA
+
+09. DIM SUM GIALLO
+Ravioli di grano saraceno con ripieno di merluzzo.
+Allergie: Cereali, Pesce.
+Limitazione: MAX 1 VOLTA
+
+10. PANE CINESE AL VAPORE
+Sofficissime nuvole di pane senza ripieno.
+Allergie: Vegetariana, Cereali, Latte.
+Limitazione: Nessuna
+
+11. CONIGLIETTO AL VAPORE
+Sofficissime nuvole di pane con il ripieno di tuorlo.
+Allergie: Vegetariana, Cereali, Latte, Uova.
+Limitazione: MAX 1 VOLTA
+
+12. RAVIOLI DI VERDURE
+Ravioli con ripieno di verdure.
+Allergie: Vegetariana, Cereali.
+Limitazione: Nessuna
+
+13. RAVIOLI DI CARNE AL VAPORE
+Ravioli con ripieno di carne e verdure.
+Allergie: Cereali, Soia.
+Limitazione: Nessuna
+
+14. SHAOMAI AL VAPORE
+Ravioli con ripieno di gamberi, carne e verdure.
+Allergie: Cereali, Crostacei, Soia.
+Limitazione: Nessuna
+
+15. RAVIOLI DI POLLO ALLA GRIGLIA
+Ravioli con ripieno di pollo e verdure.
+Allergie: Cereali, Soia.
+Limitazione: Nessuna
+
+INSALATE
+16. INSALATA DI POLLO
+Insalata mista, verdure, pollo, semi di sesamo e salsa insalata Jun.
+Allergie: Sedano, Semi di sesamo.
+Limitazione: Nessuna
+
+17. INSALATA CON AVOCADO
+Insalata mista, verdure, avocado, semi di sesamo e salsa insalata Jun.
+Allergie: Vegetariano, Sedano, Semi di sesamo.
+Limitazione: Nessuna
+
+18. INSALATA CON GAMBERI
+Insalata mista, verdure, gamberi, semi di sesamo e salsa insalata Jun.
+Allergie: Sedano, Crostacei, Semi di sesamo.
+Limitazione: Nessuna
+
+19. INSALATA DI SESAMO
+Insalata mista, verdure, gamberi, salsa sesamo Jun e semi di sesamo.
+Allergie: Crostacei, Semi di sesamo.
+Limitazione: Nessuna
+
+20. INSALATA SASHIMI
+Insalata mista, verdure, pesce misto crudo, semi di sesamo e salsa insalata Jun.
+Allergie: Sedano, Cereali, Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+21. INSALATA POLIPO
+Insalata mista, verdure, polipo, semi di sesamo e salsa insalata Jun.
+Allergie: Sedano, Cereali, Molluschi, Semi di sesamo.
+Limitazione: Nessuna
+
+22. INSALATA JUN
+Insalata mista, verdure, pesce misto crudo, semi di sesamo, scaglie di mandorle, salsa mango e passione salsa insalata Jun.
+Allergie: Sedano, Cereali, Pesce, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+23. POLIPO E PATATE
+Allergie: Molluschi, Agrumi.
+Limitazione: Nessuna
+
+24. INSALATA DI MARE
+Frutti di mare e verdure in aceto con olio extravergine.
+Allergie: Crostacei, Molluschi, Agrumi.
+Limitazione: Nessuna
+
+ZUPPE
+29. ZUPPA MISTOSHIRU
+Zuppa di soia con alghe e tofu.
+Allergie: Vegetariano, Soia.
+Limitazione: Nessuna
+
+30. ZUPPA AGROPICCANTE
+Zuppa di verdure con tofu e uovo.
+Allergie: Piccante, Vegetariano, Uova, Soia.
+Limitazione: Nessuna
+
+31. ZUPPA DI ASPARAGI
+Zuppa di verdure e uovo.
+Allergie: Vegetariano, Uova.
+Limitazione: Nessuna
+
+ANTIPASTI CALDI
+32. PATATINE FRITTE
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+33. PATATINE MEDITERRANEA
+Patate fritte a spicchi con erbe aromatiche.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+34. CROCCHETTE DI PATATE
+Allergie: Vegetariano, Cereali.
+Limitazione: Nessuna
+
+35. POLLO FRITTO
+Cotoletta di pollo fritto.
+Allergie: Uova, Cereali.
+Limitazione: Nessuna
+
+36. TOAST DI GAMBERI
+Toast fritto o con ripieno di gamberi, carne e semi di sesamo.
+Allergie: Cereali, Crostacei, Semi di sesamo.
+Limitazione: Nessuna
+
+37. CALAMARI FRITTO
+Allergie: Uova, Cereali.
+Limitazione: Nessuna
+
+38. CHELE DI GRANCHIO
+Allergie: Uova, Crostacei, Cereali.
+Limitazione: Nessuna
+
+39. POLPETTE DI GAMBERI
+Bocconcini fritti con ripieno di gamberi e carne.
+Allergie: Crostacei, Cereali.
+Limitazione: Nessuna
+
+40. POLPETTE DI POLIPO
+Bocconcini fritti con ripieno di polipo, maionese e salsa teriyaki.
+Allergie: Molluschi, Pesce, Soia, Uova, Cereali.
+Limitazione: MAX 1 VOLTA
+
+41. EBI TEMPURA
+Gamberoni fritti.
+Allergie: Crostacei, Cereali.
+Limitazione: Nessuna
+
+42. TEMPURA VERDURE
+Verdure fritte.
+Allergie: Vegetariano, Cereali.
+Limitazione: Nessuna
+
+43. TEMPURA MISTA
+Verdure e gamberoni fritti.
+Allergie: Crostacei, Cereali.
+Limitazione: Nessuna
+
+RISO & PASTA
+44. RISO BIANCO AL VAPORE
+Riso senza niente.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+45. RISO CANTONESE
+Riso saltato con verdure, uovo e prosciutto.
+Allergie: Uova, Soia.
+Limitazione: Nessuna
+
+46. RISO CON GAMBERI
+Riso saltato con verdure, gamberi e uovo.
+Allergie: Uova, Crostacei, Soia.
+Limitazione: Nessuna
+
+47. RISO CON SALMONE
+Riso saltato con verdure, uovo e salmone.
+Allergie: Piccante, Pesce, Uova, Soia.
+Limitazione: Nessuna
+
+48. RISO CON VERDURE
+Riso saltato con verdure e uovo.
+Allergie: Vegetariano, Uova, Soia.
+Limitazione: Nessuna
+
+49. RISO CON POLLO TERIYAKI
+Riso saltato con sesamo, uovo e pollo in salsa teriyaki sopra.
+Allergie: Uova, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+51. RISO AL CURRY
+Riso saltato con verdure, uovo e salsa curry.
+Allergie: Vegetariano, Uova, Soia.
+Limitazione: Nessuna
+
+52. GNOCCHI DI RISO
+Gnocchi di riso saltati con verdure e gamberi.
+Allergie: Uova, Crostacei.
+Limitazione: Nessuna
+
+53. SPAGHETTI DI SOIA PICCANTE
+Spaghetti di soia saltati in salsa piccante e verdure.
+Allergie: Vegetariano, Piccante, Soia.
+Limitazione: Nessuna
+
+54. SPAGHETTI DI SOIA CON VERDURE
+Spaghetti di soia saltati con verdure.
+Allergie: Soia, Vegetariano.
+Limitazione: Nessuna
+
+55. SPAGHETTI DI SOIA CON GAMBERI
+Spaghetti di soia saltati con verdure e gamberi.
+Allergie: Soia, Crostacei.
+Limitazione: Nessuna
+
+56. SPAGHETTI DI SOIA ALLA PIASTRA
+Spaghetti di soia saltati con verdure e frutti di mare, servito sulla piastra calda.
+Allergie: Soia, Crostacei, Pesce, Molluschi.
+Limitazione: Nessuna
+
+57. SPAGHETTI DI RISO CON VERDURE
+Spaghetti di riso saltati con verdure e uovo.
+Allergie: Uova, Soia, Vegetariano.
+Limitazione: Nessuna
+
+58. SPAGHETTI DI RISO CON GAMBERI
+Spaghetti di riso saltati con verdure, uovo e gamberi.
+Allergie: Uova, Soia, Crostacei.
+Limitazione: Nessuna
+
+59. SPAGHETTI DI RISO CON POLLO
+Spaghetti di riso saltati con verdure, pollo e uovo.
+Allergie: Uova, Soia.
+Limitazione: Nessuna
+
+60. TAGLIATELLE ALLA PIASTRA
+Tagliatelle di uovo saltate con verdure, uovo e frutti di mare, servite sulla piastra calda.
+Allergie: Cereali, Soia, Uova, Crostacei.
+Limitazione: Nessuna
+
+61. TAGLIATELLE COL POMODORO
+Tagliatelle di uovo con passata di pomodoro.
+Allergie: Vegetariano, Cereali, Uova.
+Limitazione: Nessuna
+
+62. YAKI UDON CON GAMBERI
+Pasta saltata con verdure, uovo e gamberi.
+Allergie: Uova, Soia, Crostacei, Cereali.
+Limitazione: Nessuna
+
+63. YAKI UDON CON VERDURE
+Pasta saltata con verdure e uovo.
+Allergie: Cereali, Soia, Uova, Vegetariano.
+Limitazione: Nessuna
+
+64. YAKI SOBA CON GAMBERI
+Spaghetti saraceno saltati con uovo, verdure e gamberi.
+Allergie: Uova, Soia, Crostacei.
+Limitazione: Nessuna
+
+65. YAKI SOBA CON VERDURE
+Spaghetti saraceno saltati con verdure e uovo.
+Allergie: Cereali, Soia, Uova, Vegetariano.
+Limitazione: Nessuna
+
+66. RAMEN AI FRUTTI DI MARE
+Pasta in brodo con verdure, uovo e frutti di mare.
+Allergie: Cereali, Uova, Crostacei, Pesce.
+Limitazione: Nessuna
+
+TARTARE
+67. SAKE TARTAR
+Salmone a cubetti con salsa ponzu e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+68. TUNA TARTAR
+Tonno a cubetti con salsa ponzu e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+69. MIX TARTAR
+Pesce misto a cubetti con salsa ponzu e semi di sesamo.
+Allergie: Crostacei, Pesce, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+70. EBI AVOCADO
+Gamberi cotti e avocado a cubetti con salsa aceto di riso e semi di sesamo.
+Allergie: Crostacei, Semi di sesamo.
+Limitazione: Nessuna
+
+71. TARTAR ARANCIA EDITION
+Salmone a cubetti con zenzero, arancia e olio d'oliva extravergine.
+Allergie: Pesce, Agrumi.
+Limitazione: MAX 1 VOLTA
+
+72. TARTAR BLACK SAKE
+Salmone, riso venere, scaglie di mandorle, semi di sesamo e salsa ponzu.
+Allergie: Pesce, Soia, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+73. TARTAR BLACK MIX
+Pesce misto, riso venere, scaglie di mandorle, semi di sesamo e salsa ponzu.
+Allergie: Pesce, Soia, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+74. TARTAR BLACK VEGGIE
+Mango, riso venere, scaglie di mandorle, semi di sesamo, salsa ponzu e salsa mango e passion.
+Allergie: Vegetariano, Soia, Cereali, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+75. TARTAR BURRATA BLACK
+Riso venere, avocado, mix di pesce con la salsa speciale fatta di burrata fresca, yogurt light e spaghetti kataifi.
+Allergie: Lattosio, Pesce, Crostacei, Cereali, Soia, Frutta a guscio, Semi di sesamo.
+Limitazione: MAX 1 VOLTA
+
+76. TARTAR BURRATA VEGGIE
+Riso venere, avocado, mango con la salsa speciale fatta di burrata fresca, yogurt light, salsa passion mango e spaghetti kataifi.
+Allergie: Vegetariano, Lattosio, Cereali, Soia, Frutta a guscio, Semi di sesamo.
+Limitazione: MAX 1 VOLTA
+
+ANTIPASTI CROCCANTI
+77. MILLE FOGLIE SAKE 1 PZ
+Croccante pasta sfoglia con salmone tritato spicy e philadelphia.
+Allergie: Pesce, Piccante, Cereali.
+Limitazione: MAX 1 VOLTA
+
+78. MILLE FOGLIE TUNA 1 PZ
+Croccante pasta sfoglia con tonno tritato spicy e philadelphia.
+Allergie: Pesce, Piccante, Cereali.
+Limitazione: MAX 1 VOLTA
+
+79. CHIPS SAKE
+Patatine alla paprika con salmone e arancia fresca.
+Allergie: Cereali, Pesce, Piccante.
+Limitazione: Nessuna
+
+80. CHIPS TUNA
+Patatine alla paprika con tonno e cipolle caramellate.
+Allergie: Piccante, Cereali, Pesce.
+Limitazione: Nessuna
+
+81. CHIPS SUNRISE
+Patatine alla paprika con surimi, maionese e cetriolo.
+Allergie: Piccante, Cereali, Pesce.
+Limitazione: Nessuna
+
+PANINI FRITTI
+82. TRAMEZZINO FRITTO
+Avocado, cheddar, salmone cotto, philadelphia e salsa teriyaki.
+Allergie: Pesce, Latte, Cereali, Soia.
+Limitazione: Nessuna
+
+83. HAMBURGER FRITTO
+Insalata, salmone tritato spicy, salsa speciale e salsa teriyaki.
+Allergie: Pesce, Piccante, Cereali, Soia.
+Limitazione: Nessuna
+
+84. HAMBURGER VEGGE FRITTO
+Riso venere, insalata, cetrioli, avocado, salsa speciale e salsa teriyaki.
+Allergie: Vegetariano, Cereali, Soia.
+Limitazione: Nessuna
+
+TACOS
+85. TACOS SAKE 1 PZ
+Croccante pasta sfoglia con salmone tritato spicy, avocado, scaglie di mandorle, salsa spicy e salsa teriyaki.
+Allergie: Pesce, Piccante, Cereali, Frutta a guscio, Soia.
+Limitazione: MAX 1 VOLTA
+
+86. TACOS VEGGIE 1 PZ
+Croccante pasta sfoglia con avocado, cetrioli, insalata, mango, salsa teriyaki, salsa mango e passione scaglie di mandorle.
+Allergie: Vegetariano, Frutta a guscio, Cereali, Soia.
+Limitazione: MAX 1 VOLTA
+
+87. ALGA TACOS 1 PZ
+Croccante alga fritta in tempura con tonno tritato spicy e salsa teriyaki.
+Allergie: Pesce, Piccante, Cereali, Soia.
+Limitazione: MAX 1 VOLTA
+
+88. ALGA TACOS SPECIALE 1 PZ
+Croccante alga fritta in tempura con salmone tritato spicy, avocado, salsa sesamo e salsa teriyaki.
+Allergie: Pesce, Cereali, Soia, Semi di sesamo.
+Limitazione: MAX 1 VOLTA
+
+SASHIMI
+89. SASHIMI SAKE
+Salmone.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+90. SASHIMI TUNA
+Tonno.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+91. SASHIMI MIX
+Pesce misto e gambero rosso di Mazara.
+Allergie: Crostacei, Pesce.
+Limitazione: MAX 2 VOLTE
+
+92. SASHIMI BURRATA
+Mix di cereali, salmone, arancia, con la salsa speciale fatta di burrata fresca, yogurt light e salsa mango passion.
+Allergie: Pesce, Lattosio, Frutta a guscio, Agrumi.
+Limitazione: Nessuna
+
+93. SASHIMI SCAMPI 1 PZ
+Scampi.
+Allergie: Crostacei.
+Limitazione: MAX 1 VOLTA
+
+860. SASHIMI RED EBI
+Gambero rosso.
+Allergie: Crostacei.
+Limitazione: MAX 1 VOLTA
+
+864. SASHIMI FLAMBÉ 2PZ
+Salmone scottato con salsa flambé, salsa teriyaki e granelli di nocciola.
+Allergie: Pesce, Latte, Soia, Frutta a guscio.
+Limitazione: MAX 1 VOLTA
+
+CARPACCIO
+94. CARPACCIO SALMONE
+Salmone, salsa ponzu e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo, Agrumi.
+Limitazione: Nessuna
+
+95. CARPACCIO SUZUKI
+Branzino, salsa ponzu e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo, Agrumi.
+Limitazione: Nessuna
+
+96. CARPACCIO MIX
+Pesce misto, salsa ponzu e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo, Agrumi.
+Limitazione: Nessuna
+
+97. CARPACCIO POLIPO
+Polipo cotto, salsa ponzu con wasabi e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo, Agrumi.
+Limitazione: Nessuna
+
+98. CARPACCIO TROPICALE
+Salmone, mango, salsa mango passion e semi di sesamo.
+Allergie: Pesce, Semi di sesamo, Soia.
+Limitazione: MAX 1 VOLTA
+
+99. SCAMPI LOVE
+Scampi fresco con la salsa mango passion e salsa ponzu.
+Allergie: Crostacei, Soia, Glutine, Agrumi.
+Limitazione: MAX 1 VOLTA
+
+DON (CIALDE DI RISO)
+100. CIRASHI DON
+Riso bianco sushi e semi di sesamo.
+Allergie: Vegetariano, Semi di sesamo.
+Limitazione: Nessuna
+
+101. CIRASHI SAKE DON
+Salmone e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+102. CIRASHI TEKKA DON
+Tonno e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+103. CIRASHI MIX DON
+Pesce misto e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+104. CIRASHI AVOCADO DON
+Avocado e semi di sesamo.
+Allergie: Vegetariano, Semi di sesamo.
+Limitazione: Nessuna
+
+105. CIRASHI ANGUILLA DON
+Anguilla cotta, salsa teriyaki e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+POKE'
+106. POKE' CLASSIC
+Salmone, avocado, edamame, goma wakame, scaglie di mandorle al miele, cipolle fritte al miele, salsa teriyaki, semi di sesamo e alghe.
+Allergie: Pesce, Semi di sesamo, Soia, Cereali, Frutta a guscio.
+Limitazione: Nessuna
+
+107. POKE' JUN
+Pesce misto, avocado, edamame, goma wakame, scaglie di mandorle al miele, mango, salsa mango passion, salsa spicy, salsa teriyaki, semi di sesamo e alghe.
+Allergie: Pesce, Semi di sesamo, Soia, Cereali, Frutta a guscio.
+Limitazione: Nessuna
+
+108. POKE' VEGGIE
+Avocado, edamame, goma wakame, scaglie di mandorle al miele, mango, salsa mango passion, salsa teriyaki, semi di sesamo e alghe.
+Allergie: Vegetariano, Semi di sesamo, Soia, Cereali, Frutta a guscio.
+Limitazione: Nessuna
+
+URAMAKI
+109. URAMAKI SAKE 4PZ
+Salmone, avocado, tobiko e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+110. URAMAKI KAORY 4PZ
+Salmone, avocado, philadelphia, tobiko e semi di sesamo.
+Allergie: Pesce, Semi di sesamo, Latte.
+Limitazione: Nessuna
+
+111. URAMAKI MAGURO 4PZ
+Tonno, avocado, tobiko e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+112. URAMAKI EBI 4PZ
+Gambero cotto, avocado, semi di sesamo e mandorle.
+Allergie: Pesce, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+113. URAMAKI CALIFORNIA 4PZ
+Surimi, avocado, semi di sesamo, maionese e cipolle fritte.
+Allergie: Crostacei, Semi di sesamo, Uova, Cereali.
+Limitazione: Nessuna
+
+114. URAMAKI SPICY SAKE 4PZ
+Salmone, semi di sesamo, salsa spicy, tobiko e avocado.
+Allergie: Piccante, Pesce, Uova, Semi di sesamo.
+Limitazione: Nessuna
+
+115. URAMAKI SPICY TUNA 4PZ
+Tonno, semi di sesamo, salsa spicy, tobiko e avocado.
+Allergie: Piccante, Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+116. URAMAKI EBITEN 4PZ
+Gambero fritto o, maionese, salsa teriyaki e semi di sesamo, con gli spaghetti kataifi sopra.
+Allergie: Cereali, Uova, Soia, Crostacei, Semi di sesamo.
+Limitazione: Nessuna
+
+117. URAMAKI MIURA 4PZ
+Salmone cotto, philadelphia, salsa teriyaki, tobiko e semi di sesamo.
+Allergie: Pesce, Soia, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+118. URAMAKI JUN SELECTION 4PZ
+Tonno fritto o, maionese e semi di sesamo, con pistacchio esterno.
+Allergie: Pesce, Semi di sesamo, Uova, Frutta a guscio, Cereali.
+Limitazione: Nessuna
+
+119. URAMAKI VEGETARIANO 4PZ
+Insalata, avocado, cetriolo, semi di sesamo e maionese.
+Allergie: Vegetariano, Uova, Semi di sesamo.
+Limitazione: Nessuna
+
+120. URAMAKI FRITTO 4PZ
+Salmone cotto, semi di sesamo e philadelphia.
+Allergie: Pesce, Cereali, Soia, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+121. URAMAKI CHEDDAR 4PZ
+Gambero fritto o, semi di sesamo, maionese e salsa teriyaki, con Cheddar all'esterno.
+Allergie: Crostacei, Cereali, Uova, Soia, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+122. URAMAKI CHICKEN ROLL 4PZ
+Pollo fritto o, insalata, maionese, salsa spicy, salsa teriyaki e cipolle fritte.
+Allergie: Piccante, Uova, Cereali, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+123. URAMAKI RED ROLL 4PZ
+Salmone fritto o, insalata, maionese, salsa spicy e salmone.
+Allergie: Piccante, Pesce, Uova, Cereali, Semi di sesamo.
+Limitazione: Nessuna
+
+124. URAMAKI TIGER ROLL 4PZ
+Gambero fritto o, maionese, salmone e salsa teriyaki.
+Allergie: Crostacei, Pesce, Uova, Cereali, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+125. URAMAKI TIGER PLUS ROLL 4PZ
+Gambero fritto o, maionese, salmone scottato, salsa spicy e salsa teriyaki.
+Allergie: Piccante, Crostacei, Pesce, Uova, Cereali, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+126. URAMAKI DRAGON ROLL 4PZ
+Gambero fritto o, maionese, avocado e salsa teriyaki.
+Allergie: Crostacei, Uova, Cereali, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+127. URAMAKI EBITEN IMPERIALE 4PZ
+Gambero fritto o, maionese, salmone tritato spicy, salsa speciale e salsa teriyaki.
+Allergie: Piccante, Crostacei, Pesce, Uova, Cereali, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+128. URAMAKI SAKE SPECIALE 4PZ
+Salmone, philadelphia e semi di sesamo.
+Allergie: Pesce, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+129. URAMAKI SAKE SPECIALE SCOTTATO 4PZ
+Salmone, philadelphia, salmone scottato, salsa speciale, scaglie mandorle e semi di sesamo.
+Allergie: Pesce, Latte, Frutta a guscio, Semi di sesamo.
+Limitazione: Nessuna
+
+130. URAMAKI FLAMBÉ 4PZ
+Salmone, avocado, maionese, latte condensato, salmone scottato, scaglie di pistacchio e semi di sesamo.
+Allergie: Pesce, Frutta a guscio, Uova, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+131. URAMAKI KAORY TAYOMA 4PZ
+Sfoglia di soia con salmone, avocado, semi di sesamo e philadelphia.
+Allergie: Pesce, Semi di sesamo, Latte.
+Limitazione: Nessuna
+
+132. URAMAKI TEMPURA 4PZ
+Salmone, philadelphia, granelli di tempura, semi di sesamo e salmone sopra.
+Allergie: Pesce, Semi di sesamo, Cereali, Latte.
+Limitazione: Nessuna
+
+133. URAMAKI GENOVESE 4PZ
+Avocado, tonno scottato sopra, salsa al pesto e scaglie di pistacchio.
+Allergie: Pesce, Semi di sesamo, Cereali, Frutta a guscio.
+Limitazione: Nessuna
+
+134. URAMAKI PERLA 4PZ
+Salmone, philadelphia, salsa mango passion, mango e semi di sesamo.
+Allergie: Pesce, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+135. URAMAKI RAINBOW ROLL 4PZ
+Surimi, avocado, maionese, pesce misto, tobiko e semi di sesamo.
+Allergie: Crostacei, Pesce, Uova, Semi di sesamo.
+Limitazione: Nessuna
+
+136. URAMAKI ASTICE 4PZ
+Astice, surimi, maionese con avocado sopra e tobiko.
+Allergie: Crostacei, Uova, Semi di sesamo, Pesce.
+Limitazione: Nessuna
+
+137. URAMAKI MIURA PLUS 4PZ
+Salmone cotto, salmone crudo, philadelphia, salsa teriyaki, tobiko e semi di sesamo.
+Allergie: Pesce, Soia, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+138. URAMAKI BLACK KAORY 4PZ
+Salmone, avocado, philadelphia, semi di sesamo.
+Allergie: Pesce, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+139. URAMAKI BLACK EBITEN 4PZ
+Gambero fritto o, maionese, salsa teriyaki, semi di sesamo, con spaghetti kataifi sopra.
+Allergie: Crostacei, Uova, Cereali, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+140. URAMAKI BLACK SPICY 4PZ
+Gambero fritto o, maionese, salsa teriyaki, semi di sesamo, con il salmone tritato spicy e spaghetti kataifi sopra.
+Allergie: Piccante, Crostacei, Uova, Cereali, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+141. URAMAKI BLACK VEGGIE 4PZ
+Cetrioli, maionese, avocado, insalata, semi di sesamo e mandorle al miele sopra.
+Allergie: Vegetariano, Uova, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+142. URAMAKI TEMPURA VEGGIE 4PZ
+Avocado, philadelphia, granelli di tempura e semi di sesamo.
+Allergie: Vegetariano, Semi di sesamo, Cereali, Latte.
+Limitazione: Nessuna
+
+143. URAMAKI BLACK FANTASIA 4PZ
+Salmone, philadelphia, semi di sesamo, frutta a mix e salsa mango passion.
+Allergie: Pesce, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+144. URAMAKI BLACK FLAMBÉ 4PZ
+Surimi, cetrioli, semi di sesamo, maionese, latte condensato, salmone scottato e scaglie di pistacchio.
+Allergie: Crostacei, Pesce, Uova, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+145. SAKE TATAKI
+Salmone scottato, semi di sesamo e salsa teriyaki.
+Allergie: Pesce, Semi di sesamo, Cereali, Soia.
+Limitazione: MAX 2 VOLTE
+
+146. TUNA TATAKI
+Tonno scottato, semi di sesamo e salsa teriyaki.
+Allergie: Pesce, Semi di sesamo, Cereali, Soia.
+Limitazione: MAX 2 VOLTE
+
+GUNKAN
+147. GUNKAN SAKE 2PZ
+Salmone tritato e salsa spicy.
+Allergie: Piccante, Pesce.
+Limitazione: Nessuna
+
+148. GUNKAN MAGURO 2PZ
+Tonno tritato e salsa spicy.
+Allergie: Piccante, Pesce.
+Limitazione: Nessuna
+
+149. GUNKAN TOBIKO 2PZ
+Uova di pesce volante.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+150. GUNKAN IKURA 2PZ
+Uova di salmone.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+151. GUNKAN WHITE 2PZ
+Philadelphia, salsa teriyaki e spaghetti kataifi.
+Allergie: Vegetariano, Latte, Soia, Cereali.
+Limitazione: Nessuna
+
+152. GUNKAN SAKE SPECIALE 2PZ
+Philadelphia, teriyaki, kataifi e salmone.
+Allergie: Soia, Cereali, Pesce, Latte.
+Limitazione: Nessuna
+
+153. GUNKAN IKURA PLUS 2PZ
+Salmone e uova di salmone.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+154. GUNKAN SAKE OUT 2PZ
+Salmone e salmone tritato spicy.
+Allergie: Piccante, Pesce.
+Limitazione: Nessuna
+
+155. GUNKAN PISTACCHIO 2PZ
+Salmone, philadelphia e scaglie di pistacchio.
+Allergie: Pesce, Frutta a guscio, Latte.
+Limitazione: Nessuna
+
+156. GUNKAN MANGO 2PZ
+Salmone, mango e salsa mango passion.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+157. GUNKAN FLAMBÉ 2PZ
+Salmone scottato, maionese, latte condensato, salsa teriyaki e tobiko.
+Allergie: Pesce, Soia, Latte, Uova.
+Limitazione: Nessuna
+
+158. GUNKAN TUNA OUT 2PZ
+Tonno e tonno tritato spicy.
+Allergie: Piccante, Pesce.
+Limitazione: Nessuna
+
+861. GUNKAN PURE' 2PZ
+Salmone, purè di patate, gamberi tritati, salsa piccante e salsa teriyaki.
+Allergie: Pesce, Soia, Latte, Crostacei, Piccante.
+Limitazione: Nessuna
+
+159. GUNKAN SOY TUNA 2PZ
+Sfoglia di soia con tonno tritato spicy.
+Allergie: Piccante, Pesce, Soia.
+Limitazione: Nessuna
+
+160. GUNKAN SOY SAKE 2PZ
+Sfoglia di soia con salmone tritato spicy.
+Allergie: Piccante, Pesce, Soia.
+Limitazione: Nessuna
+
+161. GUNKAN AVOCADO 2PZ
+Avocado.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+162. BOWL MIX
+Polpette di riso 4 tipologie con salmone tritato spicy, tonno tritato, philadelphia, kataifi, maionese, surimi e gambero.
+Allergie: Uova, Lattosio, Glutine, Pesce, Piccante, Crostacei.
+Limitazione: MAX 1 VOLTA
+
+NIGIRI
+163. EBI 6PZ
+Gambero cotto.
+Allergie: Crostacei.
+Limitazione: Nessuna
+
+164. KANI 6PZ
+Surimi.
+Allergie: Crostacei.
+Limitazione: Nessuna
+
+165. WURSTEL 6PZ
+Wurstel.
+Limitazione: Nessuna
+
+166. SAKE 6PZ
+Salmone.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+167. MAGURO 6PZ
+Tonno.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+168. AVOCADO 6PZ
+Avocado.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+169. KAPPA 6PZ
+Cetrioli.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+170. FUTOMAKI 6PZ
+Avocado, surimi e pesce misto.
+Allergie: Crostacei, Pesce.
+Limitazione: Nessuna
+
+171. FUTOMAKI EBITEN 5PZ
+Gambero fritto o, maionese, salsa teriyaki e spaghetti kataifi.
+Allergie: Crostacei, Uova, Soia, Cereali.
+Limitazione: Nessuna
+
+172. FUTOMAKI VEGETARIANO 5PZ
+Avocado, cetriolo, insalata e salsa mango passion.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+173. TAYOMA 6PZ
+Salmone avvolto nella sfoglia di soia.
+Allergie: Pesce, Soia.
+Limitazione: Nessuna
+
+865. TAYOMA EBITEN 5PZ
+Gambero fritto o avvolto nella sfoglia di soia, maionese, salsa teriyaki e spaghetti kataifi.
+Allergie: Crostacei, Soia, Uova, Cereali.
+Limitazione: Nessuna
+
+866. TAYOMA VEGETARIANO 5PZ
+Avocado, cetriolo e insalata avvolto nella sfoglia di soia con salsa mango passion.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+174. HOSOMAKI SAKE FRITTO 8PZ
+Salmone e salsa teriyaki.
+Allergie: Pesce, Soia, Cereali.
+Limitazione: Nessuna
+
+175. HOSOMAKI SAKE FIRE 8PZ
+Salmone tritato spicy, spaghetti kataifi e salsa teriyaki.
+Allergie: Piccante, Pesce, Soia, Cereali.
+Limitazione: Nessuna
+
+176. HOSOMAKI AVOCADO FRITTO 8PZ
+Avocado e salsa teriyaki.
+Allergie: Vegetariano, Soia, Cereali.
+Limitazione: Nessuna
+
+177. HOSOMAKI PHILADELPHIA 8PZ
+Salmone, philadelphia e salsa teriyaki.
+Allergie: Pesce, Latte, Soia, Cereali.
+Limitazione: Nessuna
+
+178. HOSOMAKI FANTASIA 8PZ
+Salmone, philadelphia, frutta fresca di stagione e salsa teriyaki.
+Allergie: Pesce, Latte, Soia, Cereali.
+Limitazione: Nessuna
+
+179. FUTOMAKI FRITTO 5PZ
+Pesce misto, surimi, avocado e salsa teriyaki.
+Allergie: Pesce, Crostacei, Soia, Cereali.
+Limitazione: Nessuna
+
+196. NIGIRI SAKE 2PZ
+Salmone.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+197. NIGIRI SAKE SPECIAL 2PZ
+Salmone, philadelphia e spaghetti kataifi.
+Allergie: Pesce, Latte, Cereali.
+Limitazione: Nessuna
+
+198. NIGIRI SAKE FIRE 2PZ
+Salmone scottato, scaglie di mandorle, salsa teriyaki e salsa spicy.
+Allergie: Piccante, Pesce, Uova, Soia, Frutta a guscio.
+Limitazione: Nessuna
+
+199. NIGIRI FLAMBÉ 2PZ
+Salmone scottato, maionese, latte condensato, salsa teriyaki e tobiko.
+Allergie: Piccante, Pesce, Uova, Soia, Latte.
+Limitazione: Nessuna
+
+200. NIGIRI ZAFFERANO 2PZ
+Salmone scottato, salsa teriyaki e salsa zafferano.
+Allergie: Pesce, Uova, Soia.
+Limitazione: Nessuna
+
+201. NIGIRI CHEDDAR SAKE 2PZ
+Salmone scottato, Cheddar, salsa teriyaki e tobiko.
+Allergie: Pesce, Soia, Latte.
+Limitazione: Nessuna
+
+202. NIGIRI MAGURO 2PZ
+Tonno.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+203. NIGIRI TUNA FIRE 2PZ
+Tonno scottato, scaglie di mandorle, salsa teriyaki e salsa spicy.
+Allergie: Piccante, Pesce, Uova, Soia, Frutta a guscio.
+Limitazione: Nessuna
+
+204. NIGIRI CHEDDAR TUNA 2PZ
+Tonno scottato, Cheddar, salsa teriyaki e tobiko.
+Allergie: Pesce, Soia, Latte.
+Limitazione: Nessuna
+
+205. NIGIRI SUZUKI 2PZ
+Branzino.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+206. NIGIRI CHEDDAR SUZUKI 2PZ
+Branzino scottato, Cheddar, salsa teriyaki e tobiko.
+Allergie: Pesce, Soia, Latte.
+Limitazione: Nessuna
+
+207. NIGIRI KANI 2PZ
+Surimi.
+Allergie: Crostacei.
+Limitazione: Nessuna
+
+208. NIGIRI EBI 2PZ
+Gambero cotto.
+Allergie: Crostacei.
+Limitazione: Nessuna
+
+209. NIGIRI AVOCADO 2PZ
+Avocado.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+210. NIGIRI ANGUILLA
+Anguilla cotta.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+211. NIGIRI POLIPO
+Polipo cotto.
+Allergie: Molluschi.
+Limitazione: Nessuna
+
+212. SAKE 2PZ
+Salmone.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+213. MAGURO 2PZ
+Tonno.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+214. SUZUKI 2PZ
+Branzino.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+215. EBI 2PZ
+Gambero cotto.
+Allergie: Crostacei.
+Limitazione: Nessuna
+
+216. AVOCADO
+Avocado.
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+217. NIGIRI MIX
+5 nigiri misti alla fantasia dello chef.
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+218. NIGIRI FANTASIA 4 PZ
+Nigiri misti con frutta fresca e philadelphia.
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+219. NIGIRI MISTO
+7 nigiri misti alla fantasia dello chef.
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+220. MAXI SAKE
+6 nigiri sake alla fantasia dello chef.
+Allergie: Pesce.
+Limitazione: Nessuna
+
+FUTOMAKI & TAYOMA
+221. BOX MEDIO
+6 nigiri, 4 hosomaki, 2 uramaki, alla fantasia dello chef.
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+222. MAKI MISTO
+4 hosomaki, 4 uramaki, alla fantasia dello chef.
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+223. SUSHI E SASHIMI
+4 sashimi, 5 nigiri, 2 hosomaki, 2 uramaki, alla fantasia dello chef.
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+TEMAKI
+180. TEMAKI MIURA
+Salmone cotto, philadelphia, insalata, semi di sesamo e salsa teriyaki.
+Allergie: Pesce, Latte, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+181. TEMAKI CALIFORNIA
+Surimi, avocado, maionese e semi di sesamo.
+Allergie: Crostacei, Uova, Semi di sesamo.
+Limitazione: Nessuna
+
+182. TEMAKI VEGGIE
+Insalata, avocado, cetriolo, maionese e semi di sesamo.
+Allergie: Vegetariano, Uova, Semi di sesamo.
+Limitazione: Nessuna
+
+183. TEMAKI PESCE MIX 4PZ
+Pesce misto, surimi, insalata e semi di sesamo.
+Allergie: Crostacei, Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+184. TEMAKI EBI TEMPURA
+Gambero fritto o, insalata, maionese e salsa teriyaki, con gli spaghetti kataifi.
+Allergie: Crostacei, Uova, Cereali, Soia.
+Limitazione: Nessuna
+
+185. TEMAKI SAKE
+Salmone, sesamo, avocado e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+186. TEMAKI MAGURO
+Tonno, sesamo, avocado e semi di sesamo.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+187. TEMAKI SAKE SPICY
+Salmone, insalata, semi di sesamo, salsa spicy.
+Allergie: Pesce, Uova, Piccante, Semi di sesamo.
+Limitazione: Nessuna
+
+188. TEMAKI MAGURO SPICY
+Tonno, insalata, salsa spicy e semi di sesamo.
+Allergie: Pesce, Uova, Piccante, Semi di sesamo.
+Limitazione: Nessuna
+
+189. TEMAKI ANGUILLA
+Anguilla cotta, insalata, salsa teriyaki e semi di sesamo.
+Allergie: Pesce, Soia, Semi di sesamo.
+Limitazione: Nessuna
+
+190. TEMAKI BLACK SAKE
+Salmone, sesamo e avocado.
+Allergie: Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+191. TEMAKI BLACK VEGGIE
+Insalata, avocado, cetriolo, maionese e semi di sesamo.
+Allergie: Vegetariano, Uova, Semi di sesamo.
+Limitazione: Nessuna
+
+192. TEMAKI BLACK EBI TEMPURA
+Gambero fritto o, insalata, maionese e salsa teriyaki, con gli spaghetti kataifi sopra.
+Allergie: Crostacei, Uova, Soia, Cereali.
+Limitazione: Nessuna
+
+193. TEMAKI BLACK PHILADELPHIA
+Surimi, insalata, philadelphia, spaghetti kataifi e semi di sesamo.
+Allergie: Crostacei, Pesce, Latte, Uova, Cereali.
+Limitazione: Nessuna
+
+MISTI DELLO CHEF
+194. X1
+5 sashimi mix, 5 nigiri mix, 4 hosomaki mix e 2 uramaki mix "alla fantasia dello chef".
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+195. X2
+9 sashimi mix, 10 nigiri mix, 4 hosomaki mix e 4 uramaki mix "alla fantasia dello chef".
+Allergie: Pesce, Crostacei, Uova, Soia, Cereali, Molluschi, Latte, Semi di sesamo, Frutta a guscio.
+Limitazione: Nessuna
+
+ONIGIRI
+224. ONIGIRI MIURA 1PZ
+Salmone cotto, alga, tobiko, philadelphia e semi di sesamo.
+Allergie: Pesce, Latte, Semi di sesamo.
+Limitazione: Nessuna
+
+225. ONIGIRI HORO 1PZ
+Alga e semi di sesamo.
+Allergie: Vegetariano, Semi di sesamo.
+Limitazione: Nessuna
+
+226. ONIGIRI SAKE 1PZ
+Salmone tritato spicy, alga, tobiko e semi di sesamo.
+Allergie: Piccante, Pesce, Semi di sesamo.
+Limitazione: Nessuna
+
+227. ONIGIRI EBITEN 1PZ
+Gambero fritto o, maionese, salsa teriyaki, alga, spaghetti kataifi e semi di sesamo.
+Allergie: Crostacei, Soia, Cereali, Uova, Semi di sesamo.
+Limitazione: Nessuna
+
+OSHI SUSHI
+228. OSHISAKE SPICY 6PZ
+Salmone tritato spicy.
+Allergie: Piccante, Pesce.
+Limitazione: Nessuna
+
+229. OSHIKAORY 6PZ
+Salmone e philadelphia.
+Allergie: Pesce, Latte.
+Limitazione: Nessuna
+
+230. OSHIJUN 8PZ
+Riso fritto o, salmone tritato spicy, salsa teriyaki e grattugia di lime.
+Allergie: Piccante, Pesce, Soia, Cereali, Agrumi.
+Limitazione: Nessuna
+
+362. OSHITEN 4PZ
+Gambero tempura, maionese, salsa teriyaki e spaghetti kataifi.
+Allergie: Crostacei, Soia, Cereali, Uova.
+Limitazione: Nessuna
+
+363. OSHIVEGE 4PZ
+Cetriolo, avocado, insalata, salsa mango e passion.
+Allergie: Vegetariana.
+Limitazione: Nessuna
+
+SECONDI PIATTI
+231. POLLO CON MANDORLE
+Pollo saltato con verdure e mandorle.
+Allergie: Frutta a guscio, Soia.
+Limitazione: Nessuna
+
+232. POLLO CON FUNGHI E BAMBÙ
+Pollo saltato con funghi e bambù.
+Allergie: Soia.
+Limitazione: Nessuna
+
+233. POLLO AL LIMONE
+Pollo saltato con limone.
+Allergie: Agrumi.
+Limitazione: Nessuna
+
+234. POLLO CON VERDURE
+Pollo saltato con verdure.
+Allergie: Soia.
+Limitazione: Nessuna
+
+235. POLLO CON PATATE
+Pollo saltato con patate.
+Allergie: Soia.
+Limitazione: Nessuna
+
+236. POLLO AL CURRY
+Pollo saltato con verdure e salsa curry.
+Allergie: Soia, Piccante.
+Limitazione: Nessuna
+
+237. POLLO CON VERDURE ALLA PIASTRA
+Pollo saltato con verdure, servito sulla piastra calda.
+Allergie: Soia.
+Limitazione: Nessuna
+
+238. POLLO IN SALSA PICCANTE
+Pollo saltato con verdure e salsa piccante.
+Allergie: Piccante, Soia.
+Limitazione: Nessuna
+
+239. POLLO IN SALSA AGRODOLCE
+Pollo fritto o saltato con verdure e salsa agrodolce.
+Allergie: Soia, Cereali.
+Limitazione: Nessuna
+
+240. VITELLO CON FUNGHI E BAMBÙ
+Vitello saltato con funghi e bambù.
+Allergie: Soia.
+Limitazione: Nessuna
+
+241. VITELLO CON PATATE
+Vitello saltato con patate.
+Allergie: Soia.
+Limitazione: Nessuna
+
+242. VITELLO CON VERDURE
+Vitello saltato con verdure.
+Allergie: Soia.
+Limitazione: Nessuna
+
+243. VITELLO CON VERDURE ALLA PIASTRA
+Vitello saltato con verdure, servito sulla piastra calda.
+Allergie: Soia.
+Limitazione: Nessuna
+
+244. VITELLO IN SALSA PICCANTE
+Vitello saltato con verdure e salsa piccante.
+Allergie: Piccante, Soia.
+Limitazione: Nessuna
+
+245. MAIALE IN SALSA AGRODOLCE
+Maiale fritto o saltato con verdure e salsa agrodolce.
+Allergie: Soia, Cereali.
+Limitazione: Nessuna
+
+246. GAMBERI IN SALSA PICCANTE
+Gamberi saltati con verdure e salsa piccante.
+Allergie: Piccante, Crostacei, Soia.
+Limitazione: Nessuna
+
+247. GAMBERI CON VERDURE
+Gamberi saltati con verdure.
+Allergie: Crostacei, Soia.
+Limitazione: Nessuna
+
+248. GAMBERI CON VERDURE ALLA PIASTRA
+Gamberi saltati con verdure, servito sulla piastra calda.
+Allergie: Crostacei, Soia.
+Limitazione: Nessuna
+
+249. GAMBERI CON FUNGHI E BAMBÙ
+Gamberi saltati con funghi e bambù.
+Allergie: Crostacei, Soia.
+Limitazione: Nessuna
+
+250. GAMBERI AL LIMONE
+Gamberi saltati con limone.
+Allergie: Crostacei, Agrumi.
+Limitazione: Nessuna
+
+251. GAMBERI AL CURRY
+Gamberi saltati con verdure e salsa curry.
+Allergie: Crostacei, Piccante.
+Limitazione: Nessuna
+
+252. GAMBERI SALE E PEPE
+Gamberi saltati con sale e pepe.
+Allergie: Crostacei, Soia.
+Limitazione: Nessuna
+
+253. GAMBERI ASPARAGI
+Gamberi saltati con asparagi.
+Allergie: Crostacei, Soia.
+Limitazione: Nessuna
+
+254. GAMBERONI CON VERDURE ALLA PIASTRA
+Gamberoni saltati con verdure, servito sulla piastra calda.
+Allergie: Crostacei, Soia.
+Limitazione: Nessuna
+
+255. GAMBERONI PICCANTE
+Gamberoni saltati con verdure e salsa piccante.
+Allergie: Piccante, Crostacei, Soia.
+Limitazione: Nessuna
+
+256. CALAMARI IN SALSA PICCANTE
+Calamari saltati con salsa piccante.
+Allergie: Piccante, Pesce, Soia.
+Limitazione: Nessuna
+
+257. CALAMARI CON VERDURE
+Calamari saltati con verdure.
+Allergie: Pesce, Soia.
+Limitazione: Nessuna
+
+258. CALAMARI CON VERDURE ALLA PIASTRA
+Calamari saltati con verdure, servito sulla piastra calda.
+Allergie: Pesce, Soia.
+Limitazione: Nessuna
+
+259. COZZE ALLA MARINARA
+Cozze saltate con passata di pomodoro.
+Allergie: Molluschi.
+Limitazione: Nessuna
+
+260. MISTO FRUTTI DI MARE ALLA PIASTRA
+Frutti di mare saltati con verdure, serviti sulla piastra calda.
+Allergie: Crostacei, Pesce, Molluschi.
+Limitazione: Nessuna
+
+261. SALMONE FRESCO ALL'OLIO BOLLENTE
+Salmone cotto al vapore con salsa soia ed erba cipollina.
+Allergie: Pesce, Soia.
+Limitazione: Nessuna
+
+262. BRANZINO FRESCO ALL'OLIO BOLLENTE
+Branzino cotto al vapore con salsa soia ed erba cipollina.
+Allergie: Pesce, Soia.
+Limitazione: Nessuna
+
+263. TOUFU IN SALSA PICCANTE
+Tofu saltato in salsa piccante e verdure.
+Allergie: Piccante, Vegetariano, Soia.
+Limitazione: Nessuna
+
+264. TOUFU STUFATO
+Tofu saltato con verdure.
+Allergie: Vegetariano, Soia.
+Limitazione: Nessuna
+
+265. FUNGHI E BAMBÙ
+Allergie: Vegetariano, Soia.
+Limitazione: Nessuna
+
+266. VERDURE MISTE SALTATE
+Allergie: Vegetariano, Soia.
+Limitazione: Nessuna
+
+SPIEDINI & GRIGLIA
+267. SPIEDINI DI CALAMARI
+Allergie: Pesce.
+Limitazione: Nessuna
+
+268. SPIEDINI DI POLLO
+Allergie: Semi di sesamo.
+Limitazione: Nessuna
+
+269. SPIEDINI DI GAMBERI
+Allergie: Crostacei.
+Limitazione: Nessuna
+
+270. SPIEDINI DI AGNELLO
+Allergie: Semi di sesamo.
+Limitazione: Nessuna
+
+271. ZUCCHINE ALLA GRIGLIA
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+272. CIPOLLE ALLA GRIGLIA
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+273. MELANZANE ALLA GRIGLIA
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+274. MISTO VERDURE ALLA GRIGLIA
+Allergie: Vegetariano.
+Limitazione: Nessuna
+
+275. YAKI TORI
+Pollo con salsa teriyaki.
+Allergie: Semi di sesamo, Cereali, Soia.
+Limitazione: Nessuna
+
+276. COZZE ALLA GRIGLIA
+Allergie: Pesce.
+Limitazione: Nessuna
+
+277. SALMONE ALLA GRIGLIA
+Allergie: Pesce.
+Limitazione: Nessuna
+
+278. BRANZINO ALLA GRIGLIA
+Allergie: Pesce.
+Limitazione: Nessuna
+
+279. PESCE SPADA ALLA GRIGLIA
+Allergie: Pesce.
+Limitazione: Nessuna
+
+280. GAMBERONI ALLA GRIGLIA
+Allergie: Crostacei.
+Limitazione: Nessuna
+
+281. WURSTEL ALLA GRIGLIA
+Limitazione: Nessuna
+
+THAI
+282. TAGLIATELLE DI RISO THAI CON GAMBERI
+Tagliatelle saltate con verdure, gamberi e salsa thai.
+Allergie: Piccante, Crostacei, Soia, Uova.
+Limitazione: Nessuna
+
+283. GAMBERI ALLA THAI
+Gamberi saltati con verdure e salsa thai.
+Allergie: Piccante, Crostacei, Soia.
+Limitazione: Nessuna
+
+284. POLLO ALLA THAI
+Pollo saltato con verdure e salsa thai.
+Allergie: Piccante, Soia.
+Limitazione: Nessuna`;
+
+        const allProducts = parseMenuText(menuText);
+
+        // Funzione per salvare i filtri
+        function saveFilters() {
+            const filters = {
+                allergens: activeFilters.allergens,
+                categories: activeFilters.categories,
+                vegetarianOnly: activeFilters.vegetarianOnly
+            };
+            localStorage.setItem('menuFilters', JSON.stringify(filters));
+        }
+
+        // Funzione per caricare i filtri
+        function loadFilters() {
+            const savedFilters = localStorage.getItem('menuFilters');
+            if (savedFilters) {
+                activeFilters = JSON.parse(savedFilters);
+                
+                // Applica i filtri salvati alle checkbox
+                filterCheckboxes.forEach(checkbox => {
+                    if (checkbox.dataset.allergen) {
+                        checkbox.checked = activeFilters.allergens.includes(checkbox.dataset.allergen);
+                    } else if (checkbox.dataset.category) {
+                        checkbox.checked = activeFilters.categories.includes(checkbox.dataset.category);
+                    } else if (checkbox.id === 'filter-vegetarian') {
+                        checkbox.checked = activeFilters.vegetarianOnly;
+                    }
+                });
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('menuCart', JSON.stringify(cart));
+            localStorage.setItem('tableNumber', tableNumberInput.value);
+            localStorage.setItem('assistanceTableNumber', tableNumberInputAssistance.value);
+            localStorage.setItem('limitTracking', JSON.stringify(limitTracking));
+        }
+
+        function loadCart() {
+            const savedCart = localStorage.getItem('menuCart');
+            const savedTable = localStorage.getItem('tableNumber');
+            const savedAssistanceTable = localStorage.getItem('assistanceTableNumber');
+            const savedLimits = localStorage.getItem('limitTracking');
+            
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+            }
+            if (savedLimits) {
+                limitTracking = JSON.parse(savedLimits);
+            }
+            
+            tableNumberInput.value = savedTable || "";
+            tableNumberInputAssistance.value = savedAssistanceTable || "";
+            
+            updateAllDisplays();
+        }
+
+        function updateCartDisplay() {
+            let totalItems = 0;
+            for (const id in cart) {
+                totalItems += cart[id];
+            }
+            
+            cartCount.textContent = totalItems;
+            cartTotalItems.textContent = totalItems;
+            sendOrderBtn.disabled = totalItems === 0 || tableNumberInput.value === "";
+            
+            updateCartPopup();
+            updateItemQuantities();
+        }
+        
+        function updateCartPopup() {
+            cartItemsContainer.innerHTML = '';
+            let totalItems = 0;
+            
+            if (Object.keys(cart).length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.className = 'cart-empty trans';
+                emptyMsg.setAttribute('data-en', 'Your cart is empty');
+                emptyMsg.setAttribute('data-it', 'Il tuo carrello è vuoto');
+                emptyMsg.setAttribute('data-zh', '您的购物车是空的');
+                emptyMsg.textContent = translateText('Il tuo carrello è vuoto', 'Your cart is empty', '您的购物车是空的');
+                cartItemsContainer.appendChild(emptyMsg);
+                return;
+            }
+
+            for (const id in cart) {
+                if (cart[id] > 0) {
+                    totalItems += cart[id];
+                    const product = allProducts.find(p => p.id === id);
+                    const itemName = product ? product.name[currentLanguage] || product.name.it : `Articolo #${id}`;
+                    
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'cart-item';
+                    cartItem.innerHTML = `
+                        <span class="cart-item-name">${itemName}</span>
+                        <div class="cart-item-controls">
+                            <button class="qty-btn minus" data-id="${id}"><i class="fas fa-minus"></i></button>
+                            <span class="cart-item-qty">${cart[id]}</span>
+                            <button class="qty-btn plus" data-id="${id}"><i class="fas fa-plus"></i></button>
+                            <button class="remove-item" data-id="${id}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    cartItemsContainer.appendChild(cartItem);
+                }
+            }
+        }
+        
+        function updateItemQuantities() {
+            document.querySelectorAll('.qty-value').forEach(qtyEl => {
+                const id = qtyEl.dataset.id;
+                qtyEl.textContent = cart[id] || 0;
+            });
+        }
+
+        function translateText(itText, enText, zhText) {
+            switch(currentLanguage) {
+                case 'en': return enText;
+                case 'it': return itText;
+                case 'zh': return zhText;
+                default: return itText;
+            }
+        }
+
+        function updateTranslation() {
+            const lang = currentLanguage;
+            
+            switch(lang) {
+                case 'it':
+                    flagIcon.src = "https://flagcdn.com/w40/it.png";
+                    flagIcon.alt = "Italiano";
+                    break;
+                case 'en':
+                    flagIcon.src = "https://flagcdn.com/w40/gb.png";
+                    flagIcon.alt = "English";
+                    break;
+                case 'zh':
+                    flagIcon.src = "https://flagcdn.com/w40/cn.png";
+                    flagIcon.alt = "中文";
+                    break;
+            }
+            
+            transElements.forEach(el => {
+                const translationKey = `data-${lang}`;
+                
+                if (el.hasAttribute(translationKey)) {
+                    el.textContent = el.getAttribute(translationKey);
+                }
+                
+                const placeholderKey = `${translationKey}-placeholder`;
+                if (el.hasAttribute(placeholderKey) && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+                    el.placeholder = el.getAttribute(placeholderKey);
+                }
+            });
+            
+            updateCartPopup();
+        }
+
+        function updateAllDisplays() {
+            updateCartDisplay();
+            updateTranslation();
+        }
+
+        // Funzione per verificare se un prodotto passa i filtri
+        function productPassesFilters(product) {
+            // Filtro vegetariano
+            if (activeFilters.vegetarianOnly) {
+                if (!product.allergens.includes('vegetarian')) {
+                    return false;
+                }
+            }
+            
+            // Filtro allergeni
+            for (const allergen of activeFilters.allergens) {
+                if (product.allergens.includes(allergen)) {
+                    return false;
+                }
+            }
+            
+            // Filtro categorie
+            if (activeFilters.categories.length > 0) {
+                if (!activeFilters.categories.includes(product.category)) {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        // Funzione per applicare i filtri alla visualizzazione
+        function applyFiltersToDisplay() {
+            const allListItems = document.querySelectorAll('main li');
+            
+            allListItems.forEach(li => {
+                const productId = li.dataset.id;
+                const product = allProducts.find(p => p.id === productId);
+                
+                if (product && productPassesFilters(product)) {
+                    li.classList.remove('hidden');
+                } else {
+                    li.classList.add('hidden');
+                }
+            });
+            
+            // Nascondi le sezioni vuote
+            const sections = document.querySelectorAll('main section');
+            sections.forEach(section => {
+                const list = section.querySelector('ul');
+                const visibleItems = list.querySelectorAll('li:not(.hidden)');
+                
+                if (visibleItems.length === 0) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = 'block';
+                }
+            });
+        }
+
+        function addToCart(id, qty = 1) {
+            const product = allProducts.find(p => p.id === id);
+            
+            // Controlla limitazioni
+            if (product && product.limit !== "none" && product.limit !== "Nessuna") {
+                const currentQty = cart[id] || 0;
+                const limitMatch = product.limit.match(/MAX (\d+) VOLTA/i) || product.limit.match(/MAX (\d+) VOLTE/i);
+                
+                if (limitMatch) {
+                    const maxLimit = parseInt(limitMatch[1]);
+                    const alreadyOrdered = limitTracking[id] || 0;
+                    
+                    if (alreadyOrdered + qty > maxLimit) {
+                        // Mostra popup limitazione con il nuovo messaggio
+                        currentLimitItem = { id, qty, maxLimit, alreadyOrdered, product };
+                        
+                        const messages = {
+                            it: `Questo piatto ha una limitazione: puoi ordinarlo massimo ${maxLimit} volta${maxLimit > 1 ? 'e' : ''} a persona.<br><br>Se ordinate per due persone, potete ordinare ${maxLimit * 2} piatti (${maxLimit} per persona).<br><br>Se ordini più del consentito, i piatti extra saranno addebitati a parte.`,
+                            en: `This dish has a limit: you can order it maximum ${maxLimit} time${maxLimit > 1 ? 's' : ''} per person.<br><br>If you order for two people, you can order ${maxLimit * 2} dishes (${maxLimit} per person).<br><br>If you order more than allowed, extra dishes will be charged separately.`,
+                            zh: `这道菜有限制：每人最多可以点${maxLimit}次。<br><br>如果两个人点餐，你们可以点${maxLimit * 2}份（每人${maxLimit}份）。<br><br>如果超过限制，额外菜品将另行收费。`
+                        };
+                        
+                        limitWarningMessage.innerHTML = messages[currentLanguage] || messages.it;
+                        limitWarningPopup.classList.add('active');
+                        return false;
+                    }
+                }
+            }
+            
+            // Aggiungi al carrello normalmente
+            cart[id] = (cart[id] || 0) + qty;
+            
+            // Aggiorna tracking limiti
+            if (product && product.limit !== "none" && product.limit !== "Nessuna") {
+                limitTracking[id] = (limitTracking[id] || 0) + qty;
+            }
+            
+            saveCart();
+            updateCartDisplay();
+            return true;
+        }
+
+        function renderProducts() {
+            // Svuota tutte le liste
+            const allLists = document.querySelectorAll('main ul');
+            allLists.forEach(list => list.innerHTML = '');
+            
+            // Raggruppa prodotti per categoria
+            const productsByCategory = {};
+            
+            allProducts.forEach(product => {
+                if (!productsByCategory[product.category]) {
+                    productsByCategory[product.category] = [];
+                }
+                productsByCategory[product.category].push(product);
+            });
+            
+            // Renderizza ogni categoria
+            Object.keys(productsByCategory).forEach(category => {
+                const listId = `${category}-list`;
+                const listElement = document.getElementById(listId);
+                
+                if (listElement) {
+                    productsByCategory[category].forEach(product => {
+                        const li = document.createElement('li');
+                        li.dataset.id = product.id;
+                        li.dataset.allergens = product.allergens.join(',');
+                        li.dataset.category = product.category;
+                        
+                        const limitBadge = product.limit !== "none" && product.limit !== "Nessuna" ? 
+                            `<span class="limit-badge">${product.limit}</span>` : '';
+                        
+                        // Costruisci tag allergeni
+                        const allergenTags = product.allergens.map(allergen => {
+                            const allergenNames = {
+                                it: {
+                                    gluten: "Glutine",
+                                    fish: "Pesce",
+                                    crustaceans: "Crostacei",
+                                    molluscs: "Molluschi",
+                                    eggs: "Uova",
+                                    milk: "Latte",
+                                    soy: "Soia",
+                                    sesame: "Sesamo",
+                                    nuts: "Frutta a Guscio",
+                                    spicy: "Piccante",
+                                    citrus: "Agrumi",
+                                    celery: "Sedano",
+                                    vegetarian: "Vegetariano"
+                                },
+                                en: {
+                                    gluten: "Gluten",
+                                    fish: "Fish",
+                                    crustaceans: "Crustaceans",
+                                    molluscs: "Molluscs",
+                                    eggs: "Eggs",
+                                    milk: "Milk",
+                                    soy: "Soy",
+                                    sesame: "Sesame",
+                                    nuts: "Nuts",
+                                    spicy: "Spicy",
+                                    citrus: "Citrus",
+                                    celery: "Celery",
+                                    vegetarian: "Vegetarian"
+                                },
+                                zh: {
+                                    gluten: "麸质",
+                                    fish: "鱼类",
+                                    crustaceans: "甲壳类",
+                                    molluscs: "软体类",
+                                    eggs: "鸡蛋",
+                                    milk: "牛奶",
+                                    soy: "大豆",
+                                    sesame: "芝麻",
+                                    nuts: "坚果",
+                                    spicy: "辛辣",
+                                    citrus: "柑橘类",
+                                    celery: "芹菜",
+                                    vegetarian: "素食"
+                                }
+                            };
+                            
+                            const name = allergenNames[currentLanguage]?.[allergen] || allergenNames.it[allergen] || allergen;
+                            return `<span class="allergen-tag ${allergen}" title="${name}">${name}</span>`;
+                        }).join('');
+                        
+                        li.innerHTML = `
+                            <div class="item-image">
+                                <div>Immagine</div>
+                            </div>
+                            <div class="item-content">
+                                <div class="item-header">
+                                    <span class="item-name">${product.name[currentLanguage] || product.name.it} ${limitBadge}</span>
+                                    <span class="item-code">${product.code}</span>
+                                </div>
+                                <span class="item-desc">${product.desc[currentLanguage] || product.desc.it}</span>
+                                <div class="item-allergens">
+                                    ${allergenTags}
+                                </div>
+                                <div class="item-controls">
+                                    <div class="qty-selector">
+                                        <button class="qty-btn-item minus" data-id="${product.id}">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span class="qty-value" data-id="${product.id}">${cart[product.id] || 0}</span>
+                                        <button class="qty-btn-item plus" data-id="${product.id}">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        listElement.appendChild(li);
+                    });
+                }
+            });
+            
+            // Applica i filtri dopo il rendering
+            applyFiltersToDisplay();
+        }
+
+        document.addEventListener('click', (e) => {
+            // Gestione aggiunta prodotti
+            if (e.target.closest('.qty-btn-item.plus')) {
+                const id = e.target.closest('.qty-btn-item.plus').dataset.id;
+                addToCart(id, 1);
+            } 
+            // Gestione rimozione prodotti
+            else if (e.target.closest('.qty-btn-item.minus')) {
+                const id = e.target.closest('.qty-btn-item.minus').dataset.id;
+                if (cart[id] && cart[id] > 0) {
+                    cart[id] -= 1;
+                    if (cart[id] === 0) {
+                        delete cart[id];
+                    }
+                    
+                    // Aggiorna tracking limiti
+                    const product = allProducts.find(p => p.id === id);
+                    if (product && product.limit !== "none" && product.limit !== "Nessuna") {
+                        limitTracking[id] = Math.max(0, (limitTracking[id] || 0) - 1);
+                        if (limitTracking[id] === 0) {
+                            delete limitTracking[id];
+                        }
+                    }
+                }
+                saveCart();
+                updateCartDisplay();
+            }
+        });
+        
+        cartItemsContainer.addEventListener('click', (e) => {
+            const minusBtn = e.target.closest('.qty-btn.minus');
+            const plusBtn = e.target.closest('.qty-btn.plus');
+            const removeBtn = e.target.closest('.remove-item');
+
+            if (plusBtn) {
+                const id = plusBtn.dataset.id;
+                addToCart(id, 1);
+            } else if (minusBtn) {
+                const id = minusBtn.dataset.id;
+                if (cart[id] && cart[id] > 0) {
+                    cart[id] -= 1;
+                    if (cart[id] === 0) {
+                        delete cart[id];
+                    }
+                    
+                    // Aggiorna tracking limiti
+                    const product = allProducts.find(p => p.id === id);
+                    if (product && product.limit !== "none" && product.limit !== "Nessuna") {
+                        limitTracking[id] = Math.max(0, (limitTracking[id] || 0) - 1);
+                        if (limitTracking[id] === 0) {
+                            delete limitTracking[id];
+                        }
+                    }
+                }
+                saveCart();
+                updateCartDisplay();
+            } else if (removeBtn) {
+                const id = removeBtn.dataset.id;
+                const qty = cart[id] || 0;
+                delete cart[id];
+                
+                // Rimuovi tracking limiti
+                delete limitTracking[id];
+                
+                saveCart();
+                updateCartDisplay();
+            }
+        });
+        
+        viewCartBtn.addEventListener('click', () => {
+            cartPopup.classList.add('active');
+            updateCartPopup();
+        });
+
+        closeCartBtn.addEventListener('click', () => {
+            cartPopup.classList.remove('active');
+        });
+        
+        tableNumberInput.addEventListener('input', () => {
+            sendOrderBtn.disabled = Object.keys(cart).length === 0 || tableNumberInput.value.trim() === "";
+            saveCart();
+        });
+        
+        closeConfirmedBtn.addEventListener('click', () => {
+            orderConfirmedPopup.classList.remove('active');
+        });
+
+        sendOrderBtn.addEventListener('click', async () => {
+            const tableNumber = tableNumberInput.value.trim();
+            const orderDetails = Object.keys(cart).map(id => {
+                const product = allProducts.find(p => p.id === id);
+                const name = product ? product.name[currentLanguage] || product.name.it : `Articolo #${id}`;
+                return `x${cart[id]}=${name}`;
+            }).join(',');
+            
+            if (tableNumber === "") {
+                alert(translateText("Per favore, inserisci il numero di tavolo.", "Please enter the table number.", "请输入桌号。"));
+                return;
+            }
+
+            if (Object.keys(cart).length === 0) {
+                alert(translateText("Il carrello è vuoto.", "The cart is empty.", "购物车是空的。"));
+                return;
+            }
+            
+            sendOrderBtn.textContent = translateText('Invio...', 'Sending...', '发送中...');
+            sendOrderBtn.classList.add('sending');
+            sendOrderBtn.disabled = true;
+
+            const uniqueId = `ZS-${Math.floor(Math.random() * 100000) + 100000}`;
+            
+            const orderUrl = `${GOOGLE_SCRIPT_URL}?table=${tableNumber}&order=${encodeURIComponent(orderDetails)}&notes=${encodeURIComponent(savedNotes)}&id=${uniqueId}`;
+            
+            try {
+                const response = await fetch(orderUrl);
+                const result = await response.text();
+                
+                console.log("Ordine inviato a Google Script:", result);
+                
+                // Resetta carrello e tracking limiti
+                cart = {};
+                limitTracking = {};
+                tableNumberInput.value = "";
+                saveCart();
+                updateCartDisplay();
+                cartPopup.classList.remove('active');
+                
+                orderIdDisplay.textContent = uniqueId;
+                orderConfirmedPopup.classList.add('active');
+                
+            } catch (error) {
+                console.error("Errore nell'invio dell'ordine:", error);
+                alert(translateText("Errore nell'invio dell'ordine. Riprova.", "Error sending order. Please try again.", "发送订单时出错。请重试。"));
+            } finally {
+                sendOrderBtn.textContent = translateText('Invia Ordine alla Cucina', 'Send Order to Kitchen', '发送订单到厨房');
+                sendOrderBtn.classList.remove('sending');
+            }
+        });
+        
+        document.getElementById('language-wrapper').addEventListener('click', () => {
+            const languages = ['it', 'en', 'zh'];
+            const currentIndex = languages.indexOf(currentLanguage);
+            currentLanguage = languages[(currentIndex + 1) % languages.length];
+            localStorage.setItem('menuLanguage', currentLanguage);
+            updateTranslation();
+            renderProducts();
+        });
+        
+        const savedLanguage = localStorage.getItem('menuLanguage');
+        if (savedLanguage && ['it', 'en', 'zh'].includes(savedLanguage)) {
+            currentLanguage = savedLanguage;
+        }
+
+        // Gestione popup limitazioni
+        confirmAddLimitBtn.addEventListener('click', () => {
+            if (currentLimitItem) {
+                const { id, qty, product } = currentLimitItem;
+                
+                // Aggiungi al carrello
+                cart[id] = (cart[id] || 0) + qty;
+                
+                // Aggiorna tracking limiti
+                limitTracking[id] = (limitTracking[id] || 0) + qty;
+                
+                saveCart();
+                updateCartDisplay();
+                
+                currentLimitItem = null;
+                limitWarningPopup.classList.remove('active');
+            }
+        });
+
+        cancelAddLimitBtn.addEventListener('click', () => {
+            currentLimitItem = null;
+            limitWarningPopup.classList.remove('active');
+        });
+
+        waiterToggle.addEventListener('click', () => {
+            waiterPopup.classList.add('active');
+            tableNumberInputAssistance.value = "";
+            assistanceOptions.forEach(opt => opt.classList.remove('selected'));
+        });
+
+        closeWaiterBtn.addEventListener('click', () => {
+            waiterPopup.classList.remove('active');
+            assistanceOptions.forEach(opt => opt.classList.remove('selected'));
+        });
+        
+        assistanceOptions.forEach(option => {
+            option.addEventListener('click', (e) => {
+                assistanceOptions.forEach(opt => opt.classList.remove('selected'));
+                e.currentTarget.classList.add('selected');
+            });
+        });
+
+        sendAssistanceBtn.addEventListener('click', async () => {
+            const tableNumber = tableNumberInputAssistance.value.trim();
+            const selectedOption = document.querySelector('.assistance-option.selected');
+            
+            if (tableNumber === "") {
+                alert(translateText("Per favore, inserisci il tuo numero di tavolo.", "Please enter your table number.", "请输入您的桌号。"));
+                tableNumberInputAssistance.focus();
+                return;
+            }
+            
+            if (!selectedOption) {
+                alert(translateText("Per favore, seleziona una richiesta di assistenza.", "Please select an assistance request.", "请选择一个协助请求。"));
+                return;
+            }
+            
+            const requestType = selectedOption.dataset.type;
+            const requestText = selectedOption.querySelector('span').textContent;
+
+            sendAssistanceBtn.textContent = translateText('Invio...', 'Sending...', '发送中...');
+            sendAssistanceBtn.disabled = true;
+
+            const assistanceUrl = `${GOOGLE_SCRIPT_URL}?table=${tableNumber}&assistance=${requestType}&details=${encodeURIComponent(requestText)}`;
+            
+            try {
+                const response = await fetch(assistanceUrl);
+                const result = await response.text();
+                
+                console.log("Assistenza inviata a Google Script:", result);
+                
+                alert(translateText(
+                    `Richiesta di assistenza inviata! (Tavolo ${tableNumber}: ${requestText})`,
+                    `Assistance request sent! (Table ${tableNumber}: ${requestText})`,
+                    `协助请求已发送！(桌号 ${tableNumber}: ${requestText})`
+                ));
+                
+            } catch (error) {
+                console.error("Errore nell'invio della richiesta di assistenza:", error);
+                alert(translateText("Errore nell'invio della richiesta. Riprova.", "Error sending request. Please try again.", "发送请求时出错。请重试。"));
+            } finally {
+                waiterPopup.classList.remove('active');
+                assistanceOptions.forEach(opt => opt.classList.remove('selected'));
+                tableNumberInputAssistance.value = "";
+                sendAssistanceBtn.textContent = translateText('Invia Richiesta', 'Send Request', '发送请求');
+                sendAssistanceBtn.disabled = false;
+            }
+        });
+
+        function loadNotes() {
+            savedNotes = localStorage.getItem('personalNotes') || "";
+            notesTextarea.value = savedNotes;
+            notesTextBeforeEdit = savedNotes;
+            notesChanged = false;
+        }
+
+        function checkNotesChanges() {
+            notesChanged = notesTextarea.value !== notesTextBeforeEdit;
+        }
+
+        notesTextarea.addEventListener('input', checkNotesChanges);
+
+        notesToggle.addEventListener('click', () => {
+            loadNotes();
+            notesPopup.classList.add('active');
+        });
+
+        closeNotesBtn.addEventListener('click', () => {
+            checkNotesChanges();
+            if (notesChanged) {
+                notesUnsavedWarning.classList.add('active');
+            } else {
+                notesPopup.classList.remove('active');
+            }
+        });
+
+        saveNotesBtn.addEventListener('click', () => {
+            savedNotes = notesTextarea.value.trim();
+            localStorage.setItem('personalNotes', savedNotes);
+            notesTextBeforeEdit = savedNotes;
+            notesChanged = false;
+            
+            notesPopup.classList.remove('active');
+            notesConfirmationPopup.classList.add('active');
+        });
+
+        clearNotesBtn.addEventListener('click', () => {
+            if (notesTextarea.value.trim() !== "") {
+                notesTextarea.value = "";
+                notesChanged = true;
+            }
+        });
+
+        closeNotesConfirmedBtn.addEventListener('click', () => {
+            notesConfirmationPopup.classList.remove('active');
+        });
+
+        saveAndExitNotesBtn.addEventListener('click', () => {
+            savedNotes = notesTextarea.value.trim();
+            localStorage.setItem('personalNotes', savedNotes);
+            notesTextBeforeEdit = savedNotes;
+            notesChanged = false;
+            
+            notesUnsavedWarning.classList.remove('active');
+            notesPopup.classList.remove('active');
+        });
+
+        exitWithoutSavingNotesBtn.addEventListener('click', () => {
+            notesUnsavedWarning.classList.remove('active');
+            notesPopup.classList.remove('active');
+        });
+
+        // Sistema filtri completo
+        filterToggle.addEventListener('click', () => {
+            filterSidebar.classList.add('active');
+            sidebarOverlay.classList.add('active');
+        });
+
+        closeFilterBtn.addEventListener('click', () => {
+            filterSidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        });
+        
+        sidebarOverlay.addEventListener('click', () => {
+            filterSidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        });
+
+        // Inizializza i filtri dalle checkbox
+        filterCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                if (checkbox.dataset.allergen) {
+                    if (checkbox.checked) {
+                        if (!activeFilters.allergens.includes(checkbox.dataset.allergen)) {
+                            activeFilters.allergens.push(checkbox.dataset.allergen);
+                        }
+                    } else {
+                        activeFilters.allergens = activeFilters.allergens.filter(a => a !== checkbox.dataset.allergen);
+                    }
+                } else if (checkbox.dataset.category) {
+                    if (checkbox.checked) {
+                        if (!activeFilters.categories.includes(checkbox.dataset.category)) {
+                            activeFilters.categories.push(checkbox.dataset.category);
+                        }
+                    } else {
+                        activeFilters.categories = activeFilters.categories.filter(c => c !== checkbox.dataset.category);
+                    }
+                } else if (checkbox.id === 'filter-vegetarian') {
+                    activeFilters.vegetarianOnly = checkbox.checked;
+                }
+            });
+        });
+
+        applyFiltersBtn.addEventListener('click', () => {
+            applyFiltersToDisplay();
+            saveFilters();
+            
+            filterSidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+            
+            // Mostra messaggio di conferma
+            const filterCount = activeFilters.allergens.length + activeFilters.categories.length + (activeFilters.vegetarianOnly ? 1 : 0);
+            if (filterCount > 0) {
+                alert(translateText(
+                    `Filtri applicati! ${filterCount} filtro${filterCount > 1 ? 'i' : ''} attivo${filterCount > 1 ? 'i' : ''}.`,
+                    `Filters applied! ${filterCount} filter${filterCount > 1 ? 's' : ''} active.`,
+                    `筛选已应用！${filterCount}个筛选器已激活。`
+                ));
+            } else {
+                alert(translateText(
+                    "Tutti i filtri sono stati rimossi.",
+                    "All filters have been removed.",
+                    "所有筛选器已移除。"
+                ));
+            }
+        });
+
+        // Funzione per rimuovere tutti i filtri
+        function resetFilters() {
+            activeFilters = {
+                allergens: [],
+                categories: [],
+                vegetarianOnly: false
+            };
+            
+            filterCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            applyFiltersToDisplay();
+            saveFilters();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCart();
+            loadNotes();
+            loadFilters();
+            updateAllDisplays();
+            renderProducts();
+        });
+
+        window.getCart = () => cart;
+        window.getNotes = () => savedNotes;
+        window.getLanguage = () => currentLanguage;
+        window.resetFilters = resetFilters;
+
+    </script>
+</body>
+</html>
